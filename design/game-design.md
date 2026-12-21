@@ -210,7 +210,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
   - most of them notice the plate vanish and the rug stop her;
   - nobody gets stuck;
   - it runs smoothly on this laptop.
-- **Not tested yet:** everything. None of this has been built.
+- **Tested so far (2026-12-22):** built, and a scripted test browser can play it from start to end. **Not tested yet:** no person has played it, so none of the "done when" points above are met.
 
 ## 9. Testing plan
 

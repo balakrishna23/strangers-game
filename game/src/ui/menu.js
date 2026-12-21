@@ -1,0 +1,140 @@
+// The screens around the chapter: title, content note, pause with settings, end card.
+// Plain buttons, so they work with the keyboard, the mouse and screen readers.
+
+const CONTENT_NOTE =
+  'This story is about dementia, the end of a life, feeding tubes, and a choice about dying. ' +
+  'It has no graphic detail. You can pause at any time with Esc.';
+
+const CLOSING =
+  'If this story touched something in your own life, it may help to talk to someone you trust, ' +
+  'or to a local support service.';
+
+export class Menus {
+  constructor(root, { onSend, getSettings, setSettings }) {
+    this.root = root;
+    this.onSend = onSend;
+    this.getSettings = getSettings;
+    this.setSettings = setSettings;
+    this.screen = document.createElement('div');
+    this.screen.className = 'screen';
+    this.screen.hidden = true;
+    root.appendChild(this.screen);
+  }
+
+  hide() {
+    this.screen.hidden = true;
+    this.screen.replaceChildren();
+  }
+
+  build(cls, parts) {
+    this.screen.className = `screen ${cls}`;
+    this.screen.replaceChildren(...parts);
+    this.screen.hidden = false;
+    const first = this.screen.querySelector('button');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  title() {
+    this.build('title', [
+      el('h1', 'Strangers'),
+      el('p', 'Test slice: Chapter 2, at dusk', 'sub'),
+      button('Begin', () => this.onSend('begin')),
+      this.settingsBlock(),
+    ]);
+  }
+
+  note() {
+    this.build('note', [
+      el('h2', 'Before you begin'),
+      el('p', CONTENT_NOTE),
+      el('p', 'Walk: A and D, or click the floor. Use: E, or click a thing. Hum: hold H, or the right mouse button.', 'small'),
+      button('Continue', () => this.onSend('continue')),
+    ]);
+  }
+
+  pause() {
+    this.build('pause', [
+      el('h2', 'Paused'),
+      button('Resume', () => this.onSend('resume')),
+      this.settingsBlock(),
+      button('Quit to title', () => this.onSend('quit'), 'quiet'),
+    ]);
+  }
+
+  ending(facts) {
+    const hum = facts['ch2.hummed_along'];
+    this.build('ending', [
+      el('h2', 'End of the test slice'),
+      el('p', hum ? 'You hummed along with him.' : 'He hummed it alone.', 'small'),
+      el('p', 'Thank you for playing.'),
+      el('p', CLOSING, 'small'),
+      button('Play again', () => this.onSend('replay')),
+      button('Title', () => this.onSend('toTitle'), 'quiet'),
+    ]);
+  }
+
+  settingsBlock() {
+    const s = this.getSettings();
+    const box = document.createElement('div');
+    box.className = 'settings';
+    box.append(
+      check('Always show full words', s.fullWords, (v) => this.setSettings({ fullWords: v })),
+      check('Reduce motion', s.reduceMotion, (v) => this.setSettings({ reduceMotion: v })),
+      choice('Text size', [['Normal', 1], ['Large', 1.25], ['Larger', 1.5]], s.textScale, (v) => this.setSettings({ textScale: v })),
+      range('Volume', s.volume, (v) => this.setSettings({ volume: v })),
+    );
+    return box;
+  }
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function button(text, onClick, cls) {
+  const b = el('button', text, cls);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+function check(text, value, onChange) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = value;
+  input.addEventListener('change', () => onChange(input.checked));
+  label.append(input, ' ', text);
+  return label;
+}
+
+function choice(text, options, value, onChange) {
+  const label = document.createElement('label');
+  const sel = document.createElement('select');
+  for (const [name, v] of options) {
+    const o = document.createElement('option');
+    o.value = String(v);
+    o.textContent = name;
+    if (v === value) o.selected = true;
+    sel.appendChild(o);
+  }
+  sel.addEventListener('change', () => onChange(Number(sel.value)));
+  label.append(text, ' ', sel);
+  return label;
+}
+
+function range(text, value, onChange) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'range';
+  input.min = '0';
+  input.max = '1';
+  input.step = '0.05';
+  input.value = String(value);
+  input.addEventListener('input', () => onChange(Number(input.value)));
+  label.append(text, ' ', input);
+  return label;
+}

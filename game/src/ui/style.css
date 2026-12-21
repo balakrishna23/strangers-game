@@ -1,0 +1,160 @@
+/* The inks: warm #d4843f, light #ebe6da, dark #1e2630. Paper #6c8a86. */
+:root {
+  --warm: #d4843f;
+  --light: #ebe6da;
+  --dark: #1e2630;
+  --paper: #6c8a86;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--dark);
+  color: var(--light);
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  cursor: default;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Speech cards: a slip of light paper, printed a little off. */
+.card {
+  position: absolute;
+  max-width: min(34em, 80vw);
+  padding: 0.45em 0.8em 0.5em;
+  background: var(--light);
+  color: var(--dark);
+  line-height: 1.35;
+  box-shadow: 3px -2px 0 var(--warm);
+  white-space: pre-wrap;
+}
+.card.her { background: var(--dark); color: var(--light); box-shadow: -3px 2px 0 var(--warm); }
+.card.note {
+  background: var(--light);
+  color: var(--dark);
+  font-style: italic;
+  transform-origin: center;
+  box-shadow: 2px 2px 0 rgba(30, 38, 48, 0.4);
+}
+.card.narration {
+  background: transparent;
+  color: var(--light);
+  box-shadow: none;
+  font-size: 1.2em;
+  letter-spacing: 0.02em;
+}
+.card span.gone { visibility: hidden; }
+
+#hint {
+  position: fixed;
+  left: 50%;
+  bottom: 4.5vh;
+  transform: translateX(-50%);
+  color: var(--light);
+  font-size: clamp(14px, 2.1vh, 22px);
+  opacity: 0.9;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+#hint:empty { display: none; }
+#hint kbd {
+  font-family: inherit;
+  border: 1.5px solid var(--light);
+  padding: 0 0.35em;
+  margin: 0 0.15em;
+}
+
+/* Menus */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  pointer-events: auto;
+  background: rgba(30, 38, 48, 0.55);
+  text-align: center;
+  padding: 2rem;
+}
+.screen.title { background: rgba(30, 38, 48, 0.25); }
+.screen[hidden], .card[hidden] { display: none; }
+.screen h1 {
+  font-size: clamp(42px, 9vh, 96px);
+  margin: 0;
+  color: var(--light);
+  text-shadow: 4px -3px 0 var(--warm);
+  letter-spacing: 0.04em;
+}
+.screen h2 { margin: 0; font-size: clamp(24px, 4vh, 40px); }
+.screen p { max-width: 36em; margin: 0; font-size: clamp(16px, 2.3vh, 22px); line-height: 1.45; }
+.screen p.sub { opacity: 0.85; }
+.screen p.small { font-size: clamp(14px, 1.9vh, 18px); opacity: 0.85; }
+.screen button {
+  font: inherit;
+  font-size: clamp(16px, 2.4vh, 22px);
+  min-width: 12em;
+  padding: 0.5em 1.2em;
+  background: var(--light);
+  color: var(--dark);
+  border: none;
+  box-shadow: 3px -2px 0 var(--warm);
+  cursor: pointer;
+}
+.screen button.quiet { background: transparent; color: var(--light); box-shadow: none; text-decoration: underline; }
+.screen button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+.settings {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+  font-size: clamp(14px, 2vh, 18px);
+  text-align: left;
+}
+.settings label { display: flex; align-items: center; gap: 0.5em; }
+.settings select, .settings input { font: inherit; accent-color: var(--warm); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Dev panel (F2), only in development builds. */
+#dev {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  width: 260px;
+  padding: 10px;
+  background: rgba(10, 12, 16, 0.88);
+  color: #e8e8e8;
+  font: 12px/1.4 ui-monospace, Consolas, monospace;
+  pointer-events: auto;
+  display: grid;
+  gap: 6px;
+  z-index: 10;
+}
+#dev[hidden] { display: none; }
+#dev .row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+#dev button { font: inherit; padding: 2px 6px; }
+#dev .label { color: #ffb36b; }

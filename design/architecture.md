@@ -149,7 +149,7 @@ This is the one unusual part.
 - It saves at the start of each chapter, and once for the final choice.
 - If the save format changes later, the version number goes up, with a small converter for old saves.
 
-## 10. Speed targets (not measured yet)
+## 10. Speed targets
 
 - **Test machine:** Dell G15 laptop (RTX 3050), latest Chrome or Edge, 1920 × 1080, plugged in, tab in front.
 - **Representative test:** the chapter 2 dusk scene, with walking, a coughing fit and humming, played for 2 minutes after a 10-second warm-up.
@@ -165,7 +165,10 @@ This is the one unusual part.
 | Chapter load | under 3 seconds |
 
 - A measurement taken with the tab hidden or minimised doesn't count.
-- **Status:** not measured. Nothing is built yet.
+- **Status (2026-12-22):** only a tool check so far. The real test above (a person playing in a normal browser window for 2 minutes) has **not been run**.
+  - Tool check: `game/tests/perf.py`, a test copy of Chromium on this laptop's RTX 3050, 1920 × 1080, 10 seconds of walking through the hall.
+  - Result: frame time p95 5.7 ms, p99 5.7 ms, worst 11.2 ms; main-thread work p95 1.3 ms; page load 225 ms from the dev server; JavaScript memory 9 MB.
+  - Not measured: graphics memory, a coughing fit or humming during the measurement, other browsers.
 
 ## 11. Accessibility
 
@@ -210,6 +213,10 @@ Each step ends with something you can see in the browser.
 7. **Hum and sound:** hold to hum along. Drift dips. Room sound and effects.
 8. **Dusk:** time passing, the mirror changing, the bag, the door.
 9. **Check it:** speed measurements (section 10), the logic tests, then 3 to 5 playtests.
+
+**Build status (2026-12-22):** steps 1 to 8 are built on the `slice-ch2-dusk` branch. In step 9, the logic tests pass, a scripted run in a test browser plays the slice from start to end with no errors, and the speed tool check is done. The playtests and the real speed test have not been run.
+
+**One change from the plan:** the white plate now fades between drift 0.4 and 0.62, not at 0.55. Chapter 2 starts at 0.45, so with the old rule the plate was nearly invisible from the first frame and the player could never see it go.
 
 ## 15. Still open
 
