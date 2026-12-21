@@ -1,0 +1,245 @@
+# Strangers: game design document
+
+Version 1, 2026-12-22. This is a planning document: no code exists yet.
+The story behind it is in [story/plot/_index.md](../story/plot/_index.md).
+
+## 1. The game in one breath
+
+A short story game played in the browser. You play a grandmother living with dementia, over four chapters in her own house. The house is drawn like a print made from a few inks. The ink layers drift apart as her mind slips, and line up only once, in her one clear moment. At the end you choose whether she keeps the promise she made years earlier, or takes it back.
+
+- **Length:** about 35 minutes.
+- **Played on:** desktop browser, keyboard and mouse.
+- **View:** side-on, like looking into a doll's house with the front wall removed.
+- **Players:** adults who like quiet story games. There is a content note at the start.
+
+## 2. Pillars
+
+These are the rules every later decision is checked against.
+
+1. **Her eyes, not ours.** The screen shows only what she can see. If she can't see it, the player can't see it or use it.
+2. **Small, true, findable.** Every behaviour comes from the research, and the hidden details reward players who look.
+3. **Nothing to win.** No failing, no score, no puzzles to beat. Waiting is always allowed.
+4. **One choice.** Only the last choice changes the story. Earlier player touches, such as where the notes go and the drawn signature, come back as details, not branches.
+
+**Not in this game:**
+- combat;
+- puzzles you can fail;
+- an inventory screen, map or achievements;
+- voice acting (version 1);
+- named people or places;
+- any medical procedure on screen.
+
+## 3. What the player does (verbs)
+
+| Action | Keyboard | Mouse | Used in |
+|---|---|---|---|
+| Walk | A / D or arrow keys | click the floor to walk there | Ch 1, 2 |
+| Use / touch | E or Space | click the thing | all |
+| Hum | hold H | hold the right button | Ch 2, 4 |
+| Look | A / D | move the mouse to an edge | Ch 3 (she can't move) |
+| Draw | none (hold E to sign automatically) | drag | Ch 1 signature |
+| Menu | Esc | menu button | all |
+
+- **One "use" button.** When several things are in reach, the order is: a person, then the thing in her hand, then the nearest object.
+- **Accessibility:**
+  - everything can be done with the mouse alone, or the keyboard alone;
+  - no action is timed;
+  - letting go of the hum button, or switching to another tab, always stops humming cleanly.
+
+## 4. The systems
+
+These are the rules the game runs on. Each is small on purpose.
+
+### 4.1 Drift (how out of line the print is)
+
+- One number from 0 (perfectly lined up) to 1 (badly drifted). It controls:
+  - how far apart the ink layers slide;
+  - how faint the outlines are;
+  - how much ink is missing in speckles.
+- Each chapter has a starting drift:
+  - Ch 1: 0.08 (a hair out of line);
+  - Ch 2: 0.45, rising to 0.85 by dark;
+  - Ch 3: 0.9;
+  - Ch 4: 0, the first time it is ever zero.
+- **What moves it:**
+  - time passing in Ch 2 raises it (evenings are worse: sundowning);
+  - a coughing fit raises it for a few seconds;
+  - humming with her son lowers it a little.
+- These numbers are starting guesses. Playtests will tune them.
+
+### 4.2 Contrast decides what exists
+
+- Every object is printed in one ink and sits on a background ink.
+- If the two inks are different, the object is visible and can be used.
+- If they are the same, for example a white plate on a white cloth, only its outline shows it. The outline fades as drift rises. Above about 0.5 drift, the object can't be seen or used.
+- This is the research finding about plate contrast, turned into a rule. Her son's dark plate isn't a puzzle solution. It's something he does for her.
+
+### 4.3 Dark floors are holes
+
+- A patch of dark ink on the floor, such as the hall rug, reads as a hole once drift is above 0.4. She stops at its edge and won't step on.
+- There is no message and no prompt. She just stops.
+
+### 4.4 Words go missing
+
+- Her son's lines appear as printed text. As drift rises, letters drop out like missing ink.
+- A setting called "Always show full words" turns this off, for players who need it.
+- Open research question: how speech understanding changes in late-stage dementia. This must be checked before the effect is final.
+
+### 4.5 The mirror
+
+Above 0.5 drift, the hall mirror shows a stranger. In Ch 4 it shows her own face.
+
+### 4.6 Her notes
+
+- In Ch 1 the player tapes three notes, choosing the spots from six.
+- Later chapters remember those spots:
+  - Ch 2: one note is left, and the other spots show tape marks;
+  - Ch 3: only tape marks;
+  - Ch 4: the notes are in the box on her son's lap.
+
+### 4.7 The song
+
+- One short original tune, written for this game. Never use a real song: rights, and the plain-words rule.
+- She hums all of it in Ch 1.
+- In Ch 2 her son hums the first half. If the player holds Hum while he does, she joins in, and drift dips.
+- In Ch 4 she can hum the second half, the part he never learned.
+
+## 5. Chapter by chapter
+
+### Chapter 1: The paper (about 8 minutes)
+
+- **Where:** kitchen and hall, morning. Drift 0.08.
+- **Player does:**
+  1. Reads the clinic letter and her list on the table.
+  2. Writes the paper: the text fills in as the player presses Use. Then the player signs by dragging the mouse, and the signature is saved.
+  3. Asks her son to sign. He refuses and leaves, and the door closes.
+  4. Two strangers sign. We see only their hands at the edge of the frame. This keeps the cast tiny, and makes "strangers" literal.
+  5. Sews the copy into her handbag lining (hold Use).
+  6. Tapes three notes around the house.
+  7. Passes the mirror and sees her own face. Hums the tune.
+- **Ends:** she puts the handbag away under the bed.
+
+### Chapter 2: The spoon (about 12 minutes). This is the test slice
+
+- **Where:** the same house, years later, evening. Drift 0.45 rising to 0.85.
+- **Player does:**
+  1. At the table, presses Use to take each spoon. Sometimes she coughs, and the screen shakes the layers apart for a moment.
+  2. The white plate vanishes on the white cloth. Her son quietly swaps in a dark plate.
+  3. As the light goes, his words lose letters and the mirror shows a stranger. She wants to go home to her mother, whose photo is by the door.
+  4. Walks to the bedroom, finds the handbag under the bed and packs it. This is the coats-hidden trick failing.
+  5. Walks to the front door. At the rug she stops: it's a hole.
+  6. Her son sits on the floor by the rug and hums. The player can hum along.
+  7. She takes one more spoon from his hand. He leaves her packed bag by her bed.
+- **Ends:** night. Her breathing turns rough, and the fever starts. This is sound only.
+
+### Chapter 3: The tube (about 6 minutes)
+
+- **Where:** the front room, where her bed has been moved. Afternoon into night. Drift 0.9.
+- **Player does:**
+  1. Can only look left and right; she can't get up.
+  2. The doctor is a voice and a pair of hands. Words drop out. "Did she ever write anything down?" Her son says no.
+  3. A cut. She has a tube. If the player reaches toward it, she pulls at it. Then soft mitts go on her hands, because of the player's own reach.
+  4. With mitts on, "use" slides off things. She can't hold anything.
+  5. Night: her son is asleep in the chair, with a box on his lap.
+- **Rule:** this chapter must not copy the earlier pitch's "pain in the controls" idea. Here she can't grip; the controls themselves don't hurt.
+
+### Chapter 4: The clear moment (about 6 minutes, plus a 3-minute ending)
+
+- **Where:** the same room, that night. Drift 0, for the first time in the game.
+- **Player does:**
+  1. Looks around. Everything is sharp:
+     - the print marks in the corners meet;
+     - the white plate shows on the white cloth;
+     - the mirror shows her own face.
+  2. Works one hand out of the mitt (wiggle: move the mouse back and forth, or tap A and D).
+  3. Reaches the handbag by the bed and opens the lining. The copy carries the signature the player drew in Ch 1.
+  4. Wakes her son (Use on his hand).
+  5. Chooses, by saying one of two lines:
+     - "Take it out."
+     - "Leave it in. Stay."
+- **Gentle pressure, no timer:** the longer she waits, the more the corner marks creep apart, but drift never rises past 0.1 before she speaks. Nothing is lost by waiting.
+- **Ending A (keep it):** the tube comes out. He gives her small tastes from a spoon. The player can hum the second half. The print stays in line. The scene ends while she is still alive. Her death is days later, off-screen.
+- **Ending B (take it back):** the tube stays. Morning comes and the layers drift again. He hums, and she hums along out of tune.
+- **Both endings:** he opens the box. He kept every note.
+
+## 6. Choices and saved facts
+
+Each fact has a fixed name, so saving and loading can't mix them up.
+
+| Name | What it holds | Effect |
+|---|---|---|
+| `ch1.notes.spots` | the three spots chosen | flavour only: where tape marks appear later |
+| `ch1.signature` | the drawn signature | flavour only: shown on the copy in Ch 4 |
+| `ch2.hummed_along` | yes or no | flavour only: her son mentions it in Ch 4 |
+| `ch4.promise` | `keep` or `take_back` | decides which ending plays |
+
+- The game saves at the start of each chapter, in the browser's own storage.
+- Replaying a chapter resets only that chapter's facts.
+
+## 7. Places, people and things to make
+
+- **House:** one side-on cross-section with three rooms in a row:
+  - kitchen and dining room (table, window, lamp);
+  - hall (mirror, rug, front door, her mother's photo);
+  - bedroom (bed, handbag).
+  - The dining room is reused as the front room with her bed for Ch 3 and 4.
+- **Her:** sitting, walking, standing still, in bed, and her hands up close.
+- **Her son:** standing, sitting, sitting on the floor, asleep in a chair.
+- **Others:** the doctor's hands and the two witnesses' hands only.
+- **Things:**
+  - plates (white and dark), spoon, cup;
+  - the paper and its copy, the handbag, three notes, tape marks;
+  - the box, the mitts, the tube (seen small, never in close-up).
+- **Sound:**
+  - room tone for each chapter;
+  - spoon on plate, a soft cough, breathing at night, the door closing;
+  - the tune, hummed by her and by him.
+  - Make the sound effects with the plinkfx skill. The music needs the 4 GB music setup, which hasn't been run yet.
+
+## 8. First test slice
+
+- **Slice name:** `slice-ch2-dusk`, revision 1.
+- **What it is:** Chapter 2, from the first spoon to the spoon after the rug.
+- **Why this one:** it uses almost every system at once (drift, contrast, the rug, missing words, the mirror, humming), and it's the emotional heart.
+- **Start:** she is at the table and her son offers the spoon.
+- **End:** she takes one more spoon after the rug.
+- **The decision:** whether to hum along with him. What follows from it: drift dips, and she calms enough to eat.
+- **No-fail rule:** every path reaches the end. Waiting is allowed.
+- **Done when:**
+  - three to five people play it without help;
+  - most of them notice the plate vanish and the rug stop her;
+  - nobody gets stuck;
+  - it runs smoothly on this laptop.
+- **Not tested yet:** everything. None of this has been built.
+
+## 9. Testing plan
+
+- **Playtests:** watch silently and note where people look, where they stop and what they try. Then ask them three things:
+  - What did you think was happening to her?
+  - What did the rug do?
+  - Did the last choice feel like yours?
+- **Who:** adults who have seen the content note. Don't recruit anyone who is currently caring for a dying parent unless they choose to take part, knowing the subject.
+- **Before release:**
+  - people living with dementia or carers review the game;
+  - a doctor and a lawyer check the details in the research notes.
+- **Technical checks (later):** steady frame rate on this laptop, saving and loading at each chapter, and the hum button never stuck after switching tabs.
+
+## 10. Risks
+
+| Risk | What we do |
+|---|---|
+| It hurts someone who is living through this | Content note; a gentle line at the end; no graphic detail |
+| It looks like a copy of a known film or game | No moving furniture, no recast faces, no colour returning with memories |
+| Medical or legal mistakes | Research notes with sources; expert review before release |
+| Too big for a first game | One house, two characters, about 35 minutes; build the test slice first |
+| Slow on the laptop | Draw each ink layer once, then only slide the layers. Decided in the next step |
+
+## 11. Next steps (not started)
+
+1. **How it's built:** choose the tools (plain browser code, or a small game library), the folder layout, and how the ink layers are drawn quickly.
+2. **The test slice:** build Chapter 2's dusk scene only.
+3. **Playtest the slice;** adjust drift numbers and contrast rules.
+4. Build Chapters 1, 3 and 4, then the endings.
+5. Sound and music.
+6. Expert and lived-experience review.
+7. Polish, then release.

@@ -1,0 +1,12 @@
+# Installed tools (rebuilt with npm install)
+node_modules/
+game/dist/
+.vite/
+
+# Installed Claude skills: their sources are listed in .claude/SKILL-SOURCES.md
+.claude/skills/
+.claude/settings.local.json
+
+# Test output
+game/tests/output/
+*.log
