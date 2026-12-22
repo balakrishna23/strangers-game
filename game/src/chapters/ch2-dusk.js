@@ -289,8 +289,6 @@ function* lastScene(ch) {
   yield wait(1.5);
   yield* ch.say('night');
   yield wait(3.5);
-  ch.finished = true;
-  ch.onDone(ch.facts);
 }
 
 export const DUSK_SCENES = { table: tableScene, wander: wanderScene, rug: rugScene, last: lastScene };

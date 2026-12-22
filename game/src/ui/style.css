@@ -158,3 +158,43 @@ html, body {
 #dev .row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 #dev button { font: inherit; padding: 2px 6px; }
 #dev .label { color: #ffb36b; }
+
+/* The paper, up close (letters, her paper, the copy). */
+canvas.paper {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) rotate(-0.6deg);
+  pointer-events: none;
+  touch-action: none;
+}
+canvas.paper[hidden] { display: none; }
+
+/* The choice: two things she can say. */
+.choices {
+  position: fixed;
+  left: 50%;
+  bottom: 9vh;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1.4rem;
+  pointer-events: auto;
+}
+.choices[hidden] { display: none; }
+.choices button {
+  font: inherit;
+  font-size: clamp(17px, 2.6vh, 26px);
+  padding: 0.55em 1.2em;
+  background: var(--dark);
+  color: var(--light);
+  border: 2px solid var(--light);
+  box-shadow: -3px 2px 0 var(--warm);
+  cursor: pointer;
+}
+.choices button.on { background: var(--light); color: var(--dark); }
+.choices button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
+
+/* Between chapters. */
+.screen.between { background: rgba(16, 21, 27, 0.92); }
+.screen.between .num { font-size: clamp(16px, 2.4vh, 22px); letter-spacing: 0.2em; opacity: 0.8; margin: 0; }
+.screen.credits { background: rgba(16, 21, 27, 0.94); }

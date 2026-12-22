@@ -3,12 +3,15 @@
 
 export const FLOW_TABLE = [
   ['boot', 'loaded', 'title'],
-  ['title', 'begin', 'note'],
-  ['note', 'continue', 'chapter'],
+  ['title', 'begin', 'note'],             // a new game, from chapter 1
+  ['title', 'carryOn', 'between'],        // carry on from the saved chapter
+  ['note', 'continue', 'between'],
+  ['between', 'continue', 'chapter'],     // the chapter card, then the chapter
   ['chapter', 'pause', 'paused'],
   ['paused', 'resume', 'chapter'],
   ['paused', 'quit', 'title'],
-  ['chapter', 'chapterDone', 'ending'],
+  ['chapter', 'chapterDone', 'between'],  // on to the next chapter's card
+  ['chapter', 'storyDone', 'ending'],     // after chapter 4
   ['ending', 'replay', 'note'],
   ['ending', 'toTitle', 'title'],
 ];

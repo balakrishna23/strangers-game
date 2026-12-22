@@ -1,6 +1,6 @@
 # Strangers: game design document
 
-Version 1, 2026-12-22. This is a planning document: no code exists yet.
+Version 1, 2026-12-22. Written as a plan before the code; section 11 says what is built so far.
 The story behind it is in [story/plot/_index.md](../story/plot/_index.md).
 
 ## 1. The game in one breath
@@ -116,11 +116,12 @@ Above 0.5 drift, the hall mirror shows a stranger. In Ch 4 it shows her own face
   3. Asks her son to sign. He refuses and leaves, and the door closes.
   4. Two strangers sign. We see only their hands at the edge of the frame. This keeps the cast tiny, and makes "strangers" literal.
   5. Sews the copy into her handbag lining (hold Use).
-  6. Tapes three notes around the house.
-  7. Passes the mirror and sees her own face. Hums the tune.
+  6. Tapes three notes around the house: the first always by her bed ("My bag is under the bed."), then two more in places the player picks from five (the chest of drawers, the window, the cupboard, the coat hooks, the front door).
+  7. Passes the mirror and sees her own face.
 - **Ends:** she puts the handbag away under the bed.
+- **As built:** she hums the whole tune while she sews, not at the mirror, so the sewing and the song belong together. She stands straighter and walks a little quicker than in later chapters, and her son is younger (no grey).
 
-### Chapter 2: The spoon (about 20 minutes). This is the test slice
+### Chapter 2: The spoon (about 20 minutes). This was the test slice
 
 One whole day in the same house, years later. The morning is the clearest she will be all day; by dusk she is lost. Playing both halves lets the player feel the slide instead of being told about it.
 
@@ -155,6 +156,7 @@ One whole day in the same house, years later. The morning is the clearest she wi
   4. With mitts on, "use" slides off things. She can't hold anything.
   5. Night: her son is asleep in the chair, with a box on his lap.
 - **Rule:** this chapter must not copy the earlier pitch's "pain in the controls" idea. Here she can't grip; the controls themselves don't hurt.
+- **As built:** the camera sits closer than in the other chapters. Looking right shows the hall mirror far off, with a stranger's face in it. If the player never reaches for the tube, after 25 seconds she reaches for it herself, so the story always goes on. With mitts on, three things slide out of her hand (the blanket, his hand, her hair); he holds her hand anyway. It moves on after three tries or 30 seconds.
 
 ### Chapter 4: The clear moment (about 6 minutes, plus a 3-minute ending)
 
@@ -171,8 +173,9 @@ One whole day in the same house, years later. The morning is the clearest she wi
      - "Take it out."
      - "Leave it in. Stay."
 - **Gentle pressure, no timer:** the longer she waits, the more the corner marks creep apart, but drift never rises past 0.1 before she speaks. Nothing is lost by waiting.
-- **Ending A (keep it):** the tube comes out. He gives her small tastes from a spoon. The player can hum the second half. The print stays in line. The scene ends while she is still alive. Her death is days later, off-screen.
-- **Ending B (take it back):** the tube stays. Morning comes and the layers drift again. He hums, and she hums along out of tune.
+- **As built:** after reading the copy she lies back, and wakes him with her free hand (he is asleep by her head). He puts the box on the bed by her feet and kneels by her knees; she sits up to face him. The two lines start with neither picked, so a stray key press can't choose for her.
+- **Ending A (keep it):** the tube comes out. He gives her small tastes from a spoon. The player can hum the second half. The print stays in line. The scene ends while she is still alive. Her death is days later, off-screen: one line of narration says so.
+- **Ending B (take it back):** the tube stays. Morning comes and the layers drift again (to 0.6). He hums, and she can hum along out of tune.
 - **Both endings:** he opens the box. He kept every note.
 
 ## 6. Choices and saved facts
@@ -183,11 +186,12 @@ Each fact has a fixed name, so saving and loading can't mix them up.
 |---|---|---|
 | `ch1.notes.spots` | the three spots chosen | flavour only: where tape marks appear later |
 | `ch1.signature` | the drawn signature | flavour only: shown on the copy in Ch 4 |
-| `ch2.hummed_along` | yes or no | flavour only: her son mentions it in Ch 4 |
+| `ch2.hummed_along` | yes or no | flavour only: not used yet (planned: her son mentions it in Ch 4) |
 | `ch2.brushed`, `ch2.buttons_herself`, `ch2.stood`, `ch2.ate_herself`, `ch2.morning_hum` | yes or no, for each morning task | flavour only: not used yet; kept for later chapters to call back to |
 | `ch4.promise` | `keep` or `take_back` | decides which ending plays |
+| `ch4.hummed_along` | yes or no, ending B only | flavour only: whether he says "That's our song" |
 
-- The game saves at the start of each chapter, in the browser's own storage.
+- The game saves when each chapter ends, in the browser's own storage, and the title offers to carry on from the next chapter.
 - Replaying a chapter resets only that chapter's facts.
 
 ## 7. Places, people and things to make
@@ -226,6 +230,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
   - nobody gets stuck;
   - it runs smoothly on this laptop.
 - **Tested so far (2026-12-22):** built, and a scripted test browser can play the whole day from start to end. **Not tested yet:** no person has played it, so none of the "done when" points above are met.
+- **Since then:** the other three chapters and both endings were built around the slice before it was playtested (see section 11). So the slice is no longer tested on its own first; the first playtests will cover the whole game.
 
 ## 9. Testing plan
 
@@ -247,14 +252,18 @@ Each fact has a fixed name, so saving and loading can't mix them up.
 | It looks like a copy of a known film or game | No moving furniture, no recast faces, no colour returning with memories |
 | Medical or legal mistakes | Research notes with sources; expert review before release |
 | Too big for a first game | One house, two characters, about 35 minutes; build the test slice first |
-| Slow on the laptop | Draw each ink layer once, then only slide the layers. Decided in the next step |
+| Slow on the laptop | Draw each ink layer once, then only slide the layers. Built this way; the tool check runs well under the limits (architecture.md, section 11) |
 
-## 11. Next steps (not started)
+## 11. Next steps
 
-1. **How it's built:** choose the tools (plain browser code, or a small game library), the folder layout, and how the ink layers are drawn quickly.
-2. **The test slice:** build Chapter 2's dusk scene only.
-3. **Playtest the slice;** adjust drift numbers and contrast rules.
-4. Build Chapters 1, 3 and 4, then the endings.
-5. Sound and music.
-6. Expert and lived-experience review.
-7. Polish, then release.
+Status on 2026-12-22:
+
+1. **How it's built:** done. See [architecture.md](architecture.md).
+2. **The test slice:** done. All of Chapter 2, morning and dusk.
+3. **Playtest the slice:** not done. It was skipped, so the first playtests will cover the whole game.
+4. **Chapters 1, 3 and 4, then the endings:** built. A scripted test browser plays the whole game and both endings with no errors. No person has played them.
+5. **Sound and music:** the sounds and the song are made in code, but nobody has listened to them yet.
+6. **Expert and lived-experience review:** not started.
+7. **Polish, then release:** not started.
+
+The next real step is 3: three to five people play the whole game with no help, and we note where they get lost.

@@ -1,4 +1,5 @@
-// The screens around the chapter: title, content note, pause with settings, end card.
+// The screens around the chapters: title, content note, chapter cards, pause with
+// settings, and the end.
 // Plain buttons, so they work with the keyboard, the mouse and screen readers.
 
 const CONTENT_NOTE =
@@ -34,20 +35,34 @@ export class Menus {
     if (first) first.focus({ preventScroll: true });
   }
 
-  title() {
-    this.build('title', [
-      el('h1', 'Strangers'),
-      el('p', 'Test slice: Chapter 2, at dusk', 'sub'),
-      button('Begin', () => this.onSend('begin')),
-      this.settingsBlock(),
-    ]);
+  // next: { n, title } when there is a saved chapter to carry on from, else null.
+  title(next) {
+    const parts = [el('h1', 'Strangers'), el('p', 'A story in four chapters', 'sub')];
+    if (next) {
+      parts.push(button(`Carry on: Chapter ${next.n}, ${next.title}`, () => this.onSend('carryOn')));
+      parts.push(button('Begin again', () => this.onSend('begin'), 'quiet'));
+    } else {
+      parts.push(button('Begin', () => this.onSend('begin')));
+    }
+    parts.push(this.settingsBlock());
+    this.build('title', parts);
   }
 
   note() {
     this.build('note', [
       el('h2', 'Before you begin'),
       el('p', CONTENT_NOTE),
-      el('p', 'Walk: A and D, or click the floor. Use: E, or click a thing. Hum: hold H, or the right mouse button.', 'small'),
+      el('p', 'Walk: A and D, or click the floor. Use: E, or click a thing. Some moments ask you to hold E or the mouse button. Hum: hold H, or the right mouse button.', 'small'),
+      button('Continue', () => this.onSend('continue')),
+    ]);
+  }
+
+  // The card before each chapter.
+  between(n, title, when) {
+    this.build('between', [
+      el('p', `Chapter ${n}`, 'num'),
+      el('h2', title),
+      el('p', when, 'sub'),
       button('Continue', () => this.onSend('continue')),
     ]);
   }
@@ -61,12 +76,12 @@ export class Menus {
     ]);
   }
 
-  ending(facts) {
-    const hum = facts['ch2.hummed_along'];
-    this.build('ending', [
-      el('h2', 'End of the test slice'),
-      el('p', hum ? 'You hummed along with him.' : 'He hummed it alone.', 'small'),
-      el('p', 'Thank you for playing.'),
+  // After chapter 4. Both endings were hers to choose; the card says the same for both.
+  ending() {
+    this.build('credits', [
+      el('h1', 'Strangers'),
+      el('p', 'She chose while she was still herself.'),
+      el('p', 'Thank you for playing.', 'sub'),
       el('p', CLOSING, 'small'),
       button('Play again', () => this.onSend('replay')),
       button('Title', () => this.onSend('toTitle'), 'quiet'),

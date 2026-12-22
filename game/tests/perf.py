@@ -1,8 +1,9 @@
 """Speed check on this laptop's graphics card, using a test copy of Chromium.
 
-What this measures: frame times and the game's own work per frame at full HD in two
+What this measures: frame times and the game's own work per frame at full HD in three
 scenes (she walks through the hall at dusk; both bodies move in the bedroom in the
-morning), plus page load time and JavaScript memory.
+morning; chapter 3's closer front room, panning, at its worst drift), plus page load time
+and JavaScript memory.
 What it does not measure: a real person playing in a normal browser window, graphics
 memory, or other browsers. Treat the numbers as a tool check, not as the final answer.
 
@@ -40,8 +41,8 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Begin").click()
     page.get_by_role("button", name="Continue").click()
 
-    def measure(section, setup=None):
-        page.evaluate(f"window.__strangers.jump('{section}')")
+    def measure(chapter, section, setup=None):
+        page.evaluate(f"window.__strangers.jump({chapter}, '{section}')")
         if setup:
             page.evaluate(setup)
         page.wait_for_timeout(1000)
@@ -50,8 +51,9 @@ with sync_playwright() as p:
         return page.evaluate("window.__strangers.stats()")
 
     scenes = {
-        "dusk_hall_walk": measure("wander", "window.__strangers.game.chapter.her.walkTo(2400)"),
-        "morning_bedroom_teeth": measure("teeth"),
+        "dusk_hall_walk": measure(2, "wander", "window.__strangers.game.chapter.her.walkTo(2400)"),
+        "morning_bedroom_teeth": measure(2, "teeth"),
+        "front_room_look_ch3": measure(3, "doctor", "window.__strangers.game.chapter.lookGoal = 1"),
     }
     heap_mb = page.evaluate(
         "performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null"

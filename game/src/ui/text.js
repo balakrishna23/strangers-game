@@ -1,11 +1,16 @@
-// Speech cards. Her son's words lose letters as the print drifts, like missing ink.
+// Speech cards. Other people's words lose letters as the print drifts, like missing ink.
 // Her own words and her notes stay whole: she knows what she means.
 // A hidden copy of every line, always in full words, goes to screen readers.
 
 import { TUNING } from '../tuning.js';
 import { dropChance, dropMask, hashString, letterNumbers } from '../systems/letters.js';
 
-const LABEL = { son: 'Her son', her: 'She', note: 'Her note, in her own writing', narration: '' };
+const LABEL = {
+  son: 'Her son', her: 'She', note: 'Her note, in her own writing', narration: '',
+  stranger: 'A stranger', doctor: 'The doctor',
+};
+// Whose words drop letters: everyone but her (she knows what she means) and the narrator.
+const DROPS = new Set(['son', 'stranger', 'doctor']);
 
 export class Speech {
   constructor(root, live, settings) {
@@ -56,7 +61,7 @@ export class Speech {
   update(drift, anchor) {
     if (!this.line) return;
     let chance = 0;
-    if (this.line.who === 'son' && !this.settings.fullWords) {
+    if (DROPS.has(this.line.who) && !this.settings.fullWords) {
       chance = Math.round(dropChance(drift, TUNING.text) * 50) / 50;
     }
     if (chance !== this.lastChance) {

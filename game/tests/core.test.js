@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVE_KEY, emptySave, migrate, loadSave, writeSave, setFact } from '../src/core/save.js';
+import { SAVE_KEY, emptySave, migrate, loadSave, writeSave, setFact, clearChapterFacts } from '../src/core/save.js';
 import { createFlow, FLOW_TABLE } from '../src/core/flow.js';
 import { actionForKey, walkAxis } from '../src/core/input.js';
 import { T, R, mul, about, apply } from '../src/core/mat.js';
@@ -25,7 +25,7 @@ test('save: broken or odd data never crashes and never keeps bad values', () => 
   st.setItem(SAVE_KEY, '{not json');
   assert.deepEqual(loadSave(st), emptySave());
   const m = migrate({ chapter: 9, settings: { volume: 'loud', textScale: 1.5 }, facts: null });
-  assert.equal(m.chapter, 2);
+  assert.equal(m.chapter, 1);
   assert.equal(m.settings.volume, 0.8);
   assert.equal(m.settings.textScale, 1.5);
   const broken = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('full'); } };
@@ -33,17 +33,37 @@ test('save: broken or odd data never crashes and never keeps bad values', () => 
   assert.equal(writeSave(broken, emptySave()), false);
 });
 
-test('flow: the normal path through the slice', () => {
+test('flow: the normal path through all four chapters', () => {
   const seen = [];
   const f = createFlow(FLOW_TABLE, { onEnter: (to, from, ev, info) => seen.push([to, info.fresh, info.epoch]) });
-  for (const ev of ['loaded', 'begin', 'continue', 'pause', 'resume', 'chapterDone', 'replay', 'continue']) {
-    assert.ok(f.send(ev).accepted, ev);
-  }
+  const path = ['loaded', 'begin', 'continue', 'continue', 'pause', 'resume', 'chapterDone', 'continue',
+    'chapterDone', 'continue', 'chapterDone', 'continue', 'storyDone', 'replay', 'continue', 'continue'];
+  for (const ev of path) assert.ok(f.send(ev).accepted, ev);
   assert.equal(f.state, 'chapter');
-  // Resuming from pause is not a fresh start; replaying is.
+  // Resuming from pause is not a fresh start; each new chapter is.
   const chapters = seen.filter(([to]) => to === 'chapter');
-  assert.deepEqual(chapters.map((c) => c[1]), [true, false, true]);
-  assert.equal(f.epoch, 2);
+  assert.deepEqual(chapters.map((c) => c[1]), [true, false, true, true, true, true]);
+  assert.equal(f.epoch, 5);
+  assert.equal(seen.filter(([to]) => to === 'between').length, 5);
+});
+
+test('flow: carrying on from the title skips the content note', () => {
+  const f = createFlow();
+  f.send('loaded');
+  assert.ok(f.send('carryOn').accepted);
+  assert.equal(f.state, 'between');
+  assert.ok(f.send('continue').accepted);
+  assert.equal(f.state, 'chapter');
+  assert.equal(f.send('carryOn').accepted, false);
+});
+
+test('save: starting a chapter again clears only its own facts', () => {
+  let s = setFact(emptySave(), 'ch1.signature', [[0, 0]]);
+  s = setFact(s, 'ch2.hummed_along', true);
+  s = setFact(s, 'ch2.brushed', true);
+  const c = clearChapterFacts(s, 2);
+  assert.deepEqual(Object.keys(c.facts), ['ch1.signature']);
+  assert.equal(Object.keys(s.facts).length, 3);
 });
 
 test('flow: moves that are not in the table are refused with a reason', () => {

@@ -85,7 +85,9 @@ export function sonSpec() {
   add('head', 'dark', P([[14.6, -231], [12.4, -238.6], [5, -242.8], [-4, -242.4], [-11, -237.8], [-14.6, -229.4], [-15, -220.4],
     [-13.4, -212.6], [-10.6, -209.4], [-8.6, -212.2], [-6.4, -218.6], [-2.6, -222.4], [1.8, -222], [2.6, -214.6], [4.8, -214.8],
     [5, -223.4], [8.2, -228.2], [13, -229.4]], 0.2));
-  lines('head', 'light', [[[2.9, -220.8], [3.3, -216.2]], [[4, -221.6], [4.2, -216.6]], [[6.4, -226], [9.4, -228.2]]], 0.5);
+  // Years before (chapter 1) there is no grey yet, and no stubble.
+  const older = (b) => b.style.age !== 'young';
+  lines('head', 'light', [[[2.9, -220.8], [3.3, -216.2]], [[4, -221.6], [4.2, -216.6]], [[6.4, -226], [9.4, -228.2]]], 0.5, { show: older });
   lines('head', 'dark', [[[11.8, -236.4], [3, -240.4], [-6, -239.4]], [[-9.6, -233.6], [-12.6, -224.6]]], 0.4, { outline: false });
   add('head', 'warm', F(oval(-1.4, -216, 3.8, 5.8, 12)), { edge: true });
   line('head', 'dark', [[-0.8, -219.4], [0.6, -216.4], [-0.6, -213]], 0.5);
@@ -98,7 +100,7 @@ export function sonSpec() {
     stubble.push([x + (rng() - 0.5), y]);
   }
   for (let i = 0; i < 7; i++) stubble.push([16 + rng() * 2.8, -208.2 - rng() * 1.2]);
-  parts.push({ bone: 'head', ink: 'dark', path: toDots(stubble, 0.3), outline: false });
+  parts.push({ bone: 'head', ink: 'dark', path: toDots(stubble, 0.3), outline: false, show: older });
   // Eye, brow, the bag under a tired eye.
   add('head', 'dark', F([[12.6, -219.4], [15.4, -219.8], [16, -218.9], [13, -218.5]]), { outline: false, show: (b) => !b.eyesShut });
   line('head', 'dark', [[12.8, -218.8], [14.4, -218.2], [16, -218.8]], 0.75, { show: (b) => b.eyesShut });
@@ -151,6 +153,16 @@ export function sonSpec() {
       offer: {
         feet: { N: [8], F: [-14] }, lean: 0.22, hunch: 0.12, neck: 0.12, head: -0.1,
         arms: { N: { sh: 0.95, el: 0.35 }, F: { sh: 0.85, el: 0.45 } },
+      },
+      // In the armchair by her bed, awake: sitting back, hands on his knees.
+      armchair: {
+        hipY: -66, feet: { N: [40], F: [34] }, lean: -0.12, hunch: 0.18, neck: 0.16, head: -0.04,
+        hands: { N: [30, -96], F: [26, -96] },
+      },
+      // Asleep in the armchair, the box on his lap, his head dropped forward.
+      asleep: {
+        hipY: -64, feet: { N: [44], F: [36] }, lean: -0.2, hunch: 0.3, neck: 0.55, head: 0.35,
+        hands: { N: [24, -94], F: [20, -94] },
       },
       // Bending over the bed or a low thing.
       bend: {

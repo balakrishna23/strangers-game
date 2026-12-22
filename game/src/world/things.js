@@ -58,6 +58,59 @@ export function buildThings(seed = 11) {
       { ink: 'dark', path: toLines([[[-7, -5.4], [-7, -0.6]], [[0, -5.4], [0, -0.6]], [[7, -5.4], [7, -0.6]]]), stroke: 0.5 },
     ],
     pillLid: { ink: 'warm', path: R(box(0, -1.2, 7, 0), 0.1), outline: true, outlineW: 0.6 },
+    // ----- Chapter 1: the paper -----
+    // One of her notes, held by its top edge (base at the grip).
+    note: [
+      { ink: 'light', path: R(box(-1, -12, 15, 4), 0.3), outline: true, outlineW: 0.6 },
+      { ink: 'dark', path: toLines([[[2, -7], [12, -7]], [[2, -3.6], [10, -3.6]], [[2, -0.2], [11, 0]]]), stroke: 0.5 },
+    ],
+    // A note taped to the wall, centred on (0, 0), with its tape.
+    wallNote: [
+      { ink: 'light', path: R([[-23, -22], [23, -24], [25, 24], [-21, 26]], 1), outline: true },
+      { ink: 'light', path: R(box(-8, -28, 8, -19), 0.4), outline: true, outlineW: 0.8 },
+      { ink: 'dark', path: toLines([[[-15, -10], [15, -10]], [[-15, 0], [9, 0]], [[-15, 10], [13, 10]]]), stroke: 1.6 },
+    ],
+    // The paper, lying on the table (base at (0, 0)), and the same paper held.
+    paperFlat: [
+      { ink: 'light', path: R([[-22, -3], [20, -4], [24, 0], [-20, 0]], 0.4), outline: true, outlineW: 0.8 },
+    ],
+    paper: [
+      { ink: 'light', path: R(box(-2, -22, 18, 2), 0.3), outline: true, outlineW: 0.7 },
+      { ink: 'dark', path: toLines([[[1, -17], [15, -17]], [[1, -13], [14, -13]], [[1, -9], [15, -9]], [[1, -5], [9, -5]]]), stroke: 0.45 },
+    ],
+    // The clinic letter and her list, on the table.
+    letter: [
+      { ink: 'light', path: R([[-18, -3], [16, -4], [20, 0], [-16, 0]], 0.3), outline: true, outlineW: 0.8 },
+      { ink: 'dark', path: toLines([[[-12, -2], [8, -2.4]]]), stroke: 0.6 },
+    ],
+    list: [
+      { ink: 'warm', path: R([[-10, -2.4], [10, -3], [12, 0], [-9, 0]], 0.3), outline: true, outlineW: 0.7 },
+    ],
+    pen: [
+      { ink: 'dark', path: F([[-7, -0.7], [5, -0.7], [7.5, 0], [5, 0.7], [-7, 0.7]]), outline: false },
+    ],
+    // A needle with a long tail of thread.
+    needle: [
+      { ink: 'light', path: F([[-5, -0.35], [5, 0], [-5, 0.35]]), outline: true, outlineW: 0.4 },
+      { ink: 'dark', path: toLines([[[-5, 0], [-10, 3], [-14, 9]]]), stroke: 0.4 },
+    ],
+    // ----- Chapters 3 and 4 -----
+    // The box of her notes, on his lap (base at (0, 0)).
+    box: [
+      { ink: 'dark', path: R(box(-16, -14, 16, 0), 0.4), outline: true },
+      { ink: 'warm', path: R(box(-12, -10, 12, -7), 0.2), outline: false },
+    ],
+    boxLid: { ink: 'dark', path: R(box(-17, -3, 17, 0), 0.3), outline: true },
+    // An empty mitt, lying where it was worked off.
+    looseMitt: { ink: 'light', path: R([[-12, -6], [8, -7], [13, -3], [12, 1], [-12, 1]], 0.3), outline: true, outlineW: 0.8 },
+    // A hand reaching in from the edge of the frame: the hand at (0, 0), pointing along +x,
+    // the sleeve running far back (off screen).
+    edgeHand: [
+      { ink: 'dark', path: R([[-240, -9], [-6, -8], [-5, 8], [-240, 9]], 0.6), outline: true },
+      { ink: 'light', path: R([[-12, -8.6], [-4, -8.4], [-3.6, 8.4], [-12, 8.6]], 0.3), outline: true, outlineW: 0.8 },
+      { ink: 'warm', path: R([[-4, -7], [8, -7.4], [15, -4.6], [17, -1], [12, 1.2], [14, 5], [8, 7.4], [-4, 7]], 0.3), outline: true, outlineW: 1 },
+      { ink: 'dark', path: toLines([[[8, -3], [14, -2]], [[7, 0.4], [12, 1]]]), stroke: 0.5 },
+    ],
     // The white porridge bowl (the same white as the cloth, like the plate at dusk).
     bowl: { ink: 'light', path: R([[-15, -10], [15, -10], [13, -4], [8, -0.6], [-8, -0.6], [-13, -4]], 0.3), outline: true },
     porridge: { ink: 'light', path: R([[-12, -10], [-6, -13.4], [6, -13.6], [12, -10]], 0.3), outline: true },
@@ -77,6 +130,16 @@ export const lerpPts = (A, B, t) => A.map((p, i) => [lerp(p[0], B[i][0], t), ler
 // The blanket over her. Always seven points, so one shape can turn into another.
 // mattress: { x0, x1, top, bottom }.
 export function blanketShape(state, her, mattress) {
+  // With her head to the right (facing left), work it out mirrored, then mirror it back.
+  if (her.facing < 0) {
+    const flip = (x) => mattress.x0 + mattress.x1 - x;
+    const mirrored = { at: (bone, x, y) => { const [wx, wy] = her.at(bone, x, y); return [flip(wx), wy]; } };
+    return blanketShapeRight(state, mirrored, mattress).map(([x, y]) => [flip(x), y]);
+  }
+  return blanketShapeRight(state, her, mattress);
+}
+
+function blanketShapeRight(state, her, mattress) {
   const { x1, top, bottom } = mattress;
   if (state === 'back' || state === 'made') {
     // Folded back to the foot of the bed.

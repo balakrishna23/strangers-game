@@ -10,6 +10,11 @@ export const PHRASE_A = [
   [62, 2], [65, 1], [67, 1], [69, 2], [67, 1], [65, 1], [64, 2], [65, 1], [62, 1], [60, 3], [null, 1],
   [62, 2], [65, 1], [67, 1], [69, 1], [72, 1], [69, 2], [67, 1], [65, 1], [64, 1], [62, 4], [null, 1],
 ];
+// The second half, the part only she knows: it climbs higher, then comes home.
+export const PHRASE_B = [
+  [69, 2], [72, 1], [74, 1], [76, 2], [74, 1], [72, 1], [71, 2], [72, 1], [69, 1], [67, 3], [null, 1],
+  [65, 2], [67, 1], [69, 1], [72, 1], [71, 1], [69, 2], [67, 1], [65, 1], [64, 1], [62, 4], [null, 1],
+];
 export const BEAT = 0.42;
 export const phraseSeconds = (phrase) => phrase.reduce((t, [, b]) => t + b, 0) * BEAT;
 
@@ -198,6 +203,46 @@ export class Sound {
     this.short((t) => this.noiseBurst(t, { dur: 0.3, freq: 1100, q: 2.2, gain: 0.02, attack: 0.1 }), 0.35);
   }
 
+  // A pen on paper: short scratches.
+  pen() {
+    this.short((t) => {
+      for (let i = 0; i < 3; i++) this.noiseBurst(t + i * 0.06, { dur: 0.05, freq: 5200 + Math.random() * 900, q: 1.4, gain: 0.012, attack: 0.004 });
+    }, 0.25);
+  }
+
+  // A needle pulled through cloth.
+  stitch() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.35, freq: 2400, q: 1.1, gain: 0.016, attack: 0.25 }), 0.4);
+  }
+
+  // Tape torn from the roll and pressed down.
+  tape() {
+    this.short((t) => {
+      this.noiseBurst(t, { dur: 0.22, freq: 3800, q: 0.8, gain: 0.03, attack: 0.02 });
+      this.noiseBurst(t + 0.3, { dur: 0.06, freq: 1500, q: 1, gain: 0.02, attack: 0.005 });
+    }, 0.45);
+  }
+
+  // The front door shutting.
+  door() {
+    this.short((t) => {
+      this.noiseBurst(t, { dur: 0.35, freq: 120, q: 0.9, gain: 0.16, type: 'lowpass', attack: 0.005 });
+      this.noiseBurst(t + 0.02, { dur: 0.08, freq: 900, q: 1.2, gain: 0.04, attack: 0.003 });
+    }, 0.5);
+  }
+
+  // A knock at the door.
+  knock() {
+    this.short((t) => {
+      for (let i = 0; i < 3; i++) this.noiseBurst(t + i * 0.2, { dur: 0.07, freq: 260, q: 1, gain: 0.09, type: 'lowpass', attack: 0.003 });
+    }, 0.7);
+  }
+
+  // A soft mitt sliding off something it cannot hold.
+  slide() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.4, freq: 1300, q: 0.6, gain: 0.018, attack: 0.15 }), 0.45);
+  }
+
   // The kitchen clock.
   tick() {
     this.short((t) => this.noiseBurst(t, { dur: 0.025, freq: 2600, q: 3, gain: 0.03, attack: 0.002 }), 0.05);
@@ -263,7 +308,8 @@ export class Sound {
 
   // A hummed voice: one oscillator gliding between notes, through a soft filter.
   // `octave` -1 is her son, 0 is her. Returns the gain to open or close (for her).
-  voice(name, octave, level) {
+  // `detune` (cents) puts her a little out of tune.
+  voice(name, octave, level, detune = 0) {
     if (!this.ctx) return null;
     if (this.voices[name]) return this.voices[name];
     const o = this.ctx.createOscillator();
@@ -287,6 +333,8 @@ export class Sound {
     gate.gain.value = level;
     const mix2 = this.ctx.createGain();
     mix2.gain.value = 0.5;
+    o.detune.value = detune;
+    o2.detune.value = detune * 1.3;
     o.connect(f);
     o2.connect(mix2).connect(f);
     f.connect(env).connect(gate).connect(this.master);

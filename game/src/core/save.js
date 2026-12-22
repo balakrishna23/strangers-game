@@ -14,7 +14,7 @@ export const DEFAULT_SETTINGS = {
 export function emptySave() {
   return {
     version: SAVE_VERSION,
-    chapter: 2,
+    chapter: 1,                 // the next chapter to play
     facts: {},
     settings: { ...DEFAULT_SETTINGS },
   };
@@ -54,6 +54,13 @@ export function writeSave(storage, data) {
 }
 
 // Facts use fixed names (for example `ch2.hummed_along`), never line text or menu order.
+// Starting a chapter again clears only that chapter's own facts.
+export function clearChapterFacts(data, n) {
+  const facts = {};
+  for (const [k, v] of Object.entries(data.facts)) if (!k.startsWith(`ch${n}.`)) facts[k] = v;
+  return { ...data, facts };
+}
+
 export function setFact(data, name, value) {
   return { ...data, facts: { ...data.facts, [name]: value } };
 }

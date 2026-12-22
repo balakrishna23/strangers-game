@@ -27,6 +27,10 @@ export class Press {
     this.houseWidth = TUNING.world.houseWidth;
     this.speck = [];
     this.grain = null;
+    // The baked area and zoom: a chapter can look at part of the house, closer up.
+    this.zoom = 1;
+    this.x0 = 0;
+    this.view = { camX: 0, camY: 0 };
     this.resize();
   }
 
@@ -41,11 +45,14 @@ export class Press {
     this.canvas.height = this.scratch.height = H;
     this.W = W;
     this.H = H;
-    this.s = H / TUNING.world.height;     // screen pixels per world unit
-    this.viewW = W / this.s;               // how much of the house is visible, in world units
+    this.s = H / TUNING.world.height;     // screen pixels per world unit, before zoom
     this.makeTextures();
-    if (this.pieces) this.bake(this.pieces, this.houseWidth);
+    if (this.pieces) this.bake(this.pieces, this.houseWidth, { zoom: this.zoom, x0: this.x0, x1: this.x1 });
   }
+
+  // How much of the house is visible, in world units.
+  get viewW() { return this.W / (this.s * this.zoom); }
+  get viewH() { return this.H / (this.s * this.zoom); }
 
   // Speckle masks (missing ink) at four strengths, and the paper grain.
   makeTextures() {
@@ -86,13 +93,17 @@ export class Press {
     this.grain = this.ctx.createPattern(gv, 'repeat');
   }
 
-  // Draw the still shapes of the whole house into one canvas per ink, once.
+  // Draw the still shapes of the house into one canvas per ink, once.
   // pieces: [{ ink, path (Path2D, world units), outline, rule }], back to front.
-  bake(pieces, houseWidth) {
+  // A closer zoom is baked at that size (so it stays sharp), for the part x0..x1 only.
+  bake(pieces, houseWidth, { zoom = 1, x0 = 0, x1 = houseWidth } = {}) {
     this.pieces = pieces;
     this.houseWidth = houseWidth;
-    const s = this.s;
-    const w = Math.ceil(houseWidth * s);
+    this.zoom = zoom;
+    this.x0 = x0;
+    this.x1 = x1;
+    const s = this.s * zoom;
+    const w = Math.ceil((x1 - x0) * s);
     const h = Math.ceil(TUNING.world.height * s);
     const layers = {};
     for (const ink of PASSES) {
@@ -100,7 +111,7 @@ export class Press {
       cv.width = w;
       cv.height = h;
       const g = cv.getContext('2d');
-      g.setTransform(s, 0, 0, s, 0, 0);
+      g.setTransform(s, 0, 0, s, -x0 * s, 0);
       g.lineJoin = 'round';
       layers[ink] = { cv, g };
     }
@@ -135,12 +146,15 @@ export class Press {
   }
 
   // One frame.
-  // scene: { camX, drift, paper, keyAlpha, items, marks }
+  // scene: { camX, camY, drift, paper, keyAlpha, items, marks }
   // item: { path, ink, m (DOMMatrix, local to world units), outline, outlineAlpha, rule,
   //         split (extra misprint for this item only, world units), hidden,
   //         stroke (draw as a line this wide instead of a fill), outlineW }
   frame(scene) {
     const { ctx, sctx, s, W, H } = this;
+    const z = this.zoom;
+    const camY = scene.camY || 0;
+    this.view = { camX: scene.camX, camY };
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
@@ -161,11 +175,11 @@ export class Press {
       sctx.globalAlpha = 1;
       sctx.setTransform(base);
       sctx.globalCompositeOperation = 'copy';
-      sctx.drawImage(this.layers[ink], -scene.camX * s, 0);
+      sctx.drawImage(this.layers[ink], (this.x0 - scene.camX) * s * z, -camY * s * z);
 
       for (const it of scene.items) {
         if (it.hidden) continue;
-        this.itemTransform(sctx, base, it, scene.camX, ink);
+        this.itemTransform(sctx, base, it, scene.camX, camY, ink);
         if (it.stroke) {
           // A line (wrinkle, finger, strand): knocked out and printed as a stroke.
           sctx.lineWidth = it.stroke;
@@ -227,11 +241,11 @@ export class Press {
   }
 
   // Item transform: the layer's slide, the camera, the item's own misprint, then its matrix.
-  itemTransform(g, base, it, camX, ink) {
-    const s = this.s;
+  itemTransform(g, base, it, camX, camY, ink) {
+    const s = this.s * this.zoom;
     g.setTransform(base);
     g.scale(s, s);
-    g.translate(-camX, 0);
+    g.translate(-camX, -camY);
     if (it.split) {
       const d = SPLIT_DIR[ink];
       g.translate(d[0] * it.split, d[1] * it.split);
@@ -259,7 +273,13 @@ export class Press {
     }
   }
 
-  // World to screen, and back (for clicks and text).
-  toScreen(wx, wy, camX) { return [(wx - camX) * this.s, wy * this.s]; }
-  toWorld(px, py, camX) { return [camX + px / this.s, py / this.s]; }
+  // World to screen, and back (for clicks and text), for the camera of the last frame.
+  toScreen(wx, wy) {
+    const k = this.s * this.zoom;
+    return [(wx - this.view.camX) * k, (wy - this.view.camY) * k];
+  }
+  toWorld(px, py) {
+    const k = this.s * this.zoom;
+    return [this.view.camX + px / k, this.view.camY + py / k];
+  }
 }

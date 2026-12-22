@@ -1,7 +1,7 @@
 // Reads dialogue out of the ink story, one knot at a time.
 // The ink source is compiled when the game loads (it is small).
 
-const SPEAKERS = new Set(['son', 'her', 'narration', 'note']);
+export const SPEAKERS = new Set(['son', 'her', 'narration', 'note', 'stranger', 'doctor']);
 
 export function createLines(ink, source) {
   const story = new ink.Compiler(source).Compile();

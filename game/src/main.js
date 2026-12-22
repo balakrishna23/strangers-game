@@ -26,6 +26,7 @@ if (dev) {
     state: () => ({ flow: game.flow.state, chapter: game.chapter ? game.chapter.debug() : null }),
     stats: () => game.loop.stats(),
     send: (ev) => game.flow.send(ev),
-    jump: (s) => game.devJump(s),
+    // jump(chapter, section), or jump(section) to stay in this chapter.
+    jump: (a, b) => game.devJump(a, b),
   };
 }

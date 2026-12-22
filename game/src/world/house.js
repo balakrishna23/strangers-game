@@ -53,7 +53,34 @@ export const SPOTS = {
 
 export const HOLES = [SPOTS.rug];
 
-export function buildHouse(seed = 2) {
+// The six places she can tape a note in chapter 1 (the first always goes by the bed).
+// `at` is the note's centre; `walk` is where she stands to reach it.
+export const NOTE_SPOTS = {
+  bed: { at: [443, 222], walk: 470 },
+  chest: { at: [846, 262], walk: 820 },
+  window: { at: [1222, 236], walk: 1222 },
+  cupboard: { at: [1812, 352], walk: 1770 },
+  coats: { at: [1998, 236], walk: 2000 },
+  door: { at: [2706, 262], walk: 2690 },
+};
+export const DEFAULT_NOTES = ['bed', 'window', 'door'];
+
+// The front room, for chapters 3 and 4: her bed was moved down here, head to the right,
+// with his armchair by her head.
+export const FRONT = {
+  mattress: { x0: 1246, x1: 1566, top: 384, bottom: 404 },
+  herInBed: 1446,                       // her hip lying in bed (head on the pillow, to the right)
+  chair: 1636,                          // his hip in the armchair, facing her
+  bedsideTable: [1150, 1214],
+  plate: [1182, 370],                   // the white plate on the white cloth
+  cup: [1200, 373],
+  bagByBed: [1440, FEET + 1],           // on the floor in front of the bed
+  view: [960, 2400],                    // the part of the house baked for these chapters
+};
+
+// era: 'early' (chapter 1, years before), 'late' (chapter 2), 'front' (chapters 3 and 4).
+// notes: the spots chosen in chapter 1. Later, the notes are gone and tape marks stay.
+export function buildHouse({ era = 'late', notes = DEFAULT_NOTES, seed = 2 } = {}) {
   const rng = mulberry32(seed);
   const R = (pts, amt = 2.2) => toPath(rough(pts, amt, rng));
   const pieces = [];
@@ -73,42 +100,79 @@ export function buildHouse(seed = 2) {
     add('dark', R(box(x + 36, 120, x + 48, FLOOR), 1.2));
   }
 
+  // Tape marks where notes used to be (none yet in chapter 1; in chapter 2 the one by the
+  // bed is still up).
+  if (era !== 'early') {
+    for (const id of notes) {
+      if (id === 'bed' && era === 'late') continue;
+      const spot = NOTE_SPOTS[id];
+      if (spot) tape(add, R, spot.at[0] - 23, spot.at[1] - 27, rng);
+    }
+  }
+
   // ---------- Bedroom ----------
   window_(add, R, 120, 260, false);
   add('dark', R(box(80, 86, 300, 92), 0.6), false); // curtain rail
-  // Tape marks where notes used to be.
-  tape(add, R, 300, 160, rng);
-  tape(add, R, 836, 250, rng);
   // Bedside table.
   add('warm', R(box(302, 384, 364, FEET), 1));
   add('warm', R(box(296, 376, 370, 385), 0.8));
   add('dark', R(box(310, 404, 356, 407), 0.4), false);
   // Bed: the dark gap underneath (where the bag is), headboard, footboard, mattress, pillow.
-  add('dark', R(box(404, 404, 732, FEET), 1.2), false);
-  add('warm', R(box(384, 300, 404, FEET)));
-  add('warm', R(box(732, 340, 752, FEET)));
-  add('warm', R(box(398, 403, 738, 410), 0.8));
-  add('light', R(box(398, 384, 738, 404)));
-  add('light', R(oval(434, 377, 30, 9, 14)));
+  // In chapters 3 and 4 it has been moved to the front room.
+  if (era !== 'front') {
+    add('dark', R(box(404, 404, 732, FEET), 1.2), false);
+    add('warm', R(box(384, 300, 404, FEET)));
+    add('warm', R(box(732, 340, 752, FEET)));
+    add('warm', R(box(398, 403, 738, 410), 0.8));
+    add('light', R(box(398, 384, 738, 404)));
+    add('light', R(oval(434, 377, 30, 9, 14)));
+  }
   // The last note, low by the bed where nobody looked. Its words are drawn by the UI.
-  add('light', R([[420, 200], [466, 198], [468, 246], [422, 248]], 1.2));
-  add('light', R(box(426, 192, 440, 202), 0.6));
-  add('dark', toPathMulti([
-    rough(box(428, 212, 458, 214), 0.6, rng),
-    rough(box(428, 222, 452, 224), 0.6, rng),
-    rough(box(428, 232, 456, 234), 0.6, rng),
-  ]), false);
+  if (era === 'late') {
+    add('light', R([[420, 200], [466, 198], [468, 246], [422, 248]], 1.2));
+    add('light', R(box(426, 192, 440, 202), 0.6));
+    add('dark', toPathMulti([
+      rough(box(428, 212, 458, 214), 0.6, rng),
+      rough(box(428, 222, 452, 224), 0.6, rng),
+      rough(box(428, 232, 456, 234), 0.6, rng),
+    ]), false);
+  }
   // Small chest of drawers.
   add('warm', R(box(820, 330, 900, FEET)));
   add('dark', R(box(830, 350, 890, 354), 0.6), false);
   add('dark', R(box(830, 392, 890, 396), 0.6), false);
 
-  // ---------- Dining room ----------
+  // ---------- Dining room (the front room in chapters 3 and 4) ----------
   window_(add, R, 1020, 1180);
-  tape(add, R, 1200, 118, rng);
   // Hanging lamp.
   add('dark', R(box(1229, 28, 1233, 150), 0.4), false);
   add('warm', R([[1206, 150], [1256, 150], [1268, 178], [1194, 178]]));
+  let clothFront = null;
+  if (era === 'front') frontRoom(add, R);
+  else clothFront = diningRoom(add, R, pieces);
+  // Cupboards, with picture labels (a cup, a plate) once she needs them.
+  add('warm', R(box(1780, 230, 1904, FEET), 1.6));
+  add('dark', R(box(1840, 236, 1844, FEET - 4), 0.5), false);
+  if (era !== 'early') {
+    label(add, R, 1798, 290, 'cup', rng);
+    label(add, R, 1858, 290, 'plate', rng);
+  }
+
+  // ---------- Hall ----------
+  // Coat hooks. Years before, the coats hang there; later they are put away, out of sight
+  // of the door.
+  add('dark', R(box(2030, 170, 2140, 178), 0.6));
+  for (const x of [2046, 2085, 2124]) add('dark', R([[x, 176], [x + 4, 176], [x + 6, 196], [x + 1, 196]], 0.4), false);
+  if (era === 'early') {
+    add('dark', R([[2036, 178], [2058, 178], [2068, 300], [2028, 302]], 1.2));
+    add('warm', R([[2076, 180], [2096, 180], [2104, 286], [2068, 288]], 1.2));
+  }
+  hall(add, R, rng);
+
+  return { pieces, holes: HOLES, spots: SPOTS, width: W, clothFront, era };
+}
+
+function diningRoom(add, R, pieces) {
   // Table: top seen slightly from above, cloth hanging, legs.
   add('dark', R(box(1250, 400, 1260, FEET), 0.8));
   add('dark', R(box(1500, 400, 1510, FEET), 0.8));
@@ -124,17 +188,34 @@ export function buildHouse(seed = 2) {
   add('warm', R(box(1536, 402, 1592, 410), 1));
   add('warm', R(box(1584, 296, 1592, FEET), 0.8));
   add('warm', R(box(1538, 410, 1544, FEET), 0.8));
-  // Cupboards with picture labels (a cup, a plate).
-  add('warm', R(box(1780, 230, 1904, FEET), 1.6));
-  add('dark', R(box(1840, 236, 1844, FEET - 4), 0.5), false);
-  label(add, R, 1798, 290, 'cup', rng);
-  label(add, R, 1858, 290, 'plate', rng);
+  return clothFront;
+}
 
-  // ---------- Hall ----------
-  // Empty coat hooks: the coats were put away, out of sight of the door.
-  add('dark', R(box(2030, 170, 2140, 178), 0.6));
-  for (const x of [2046, 2085, 2124]) add('dark', R([[x, 176], [x + 4, 176], [x + 6, 196], [x + 1, 196]], 0.4), false);
-  tape(add, R, 2060, 220, rng);
+// Her bed by the window, head to the right; a small table with a white cloth at its foot;
+// his armchair by her head.
+function frontRoom(add, R) {
+  const m = FRONT.mattress;
+  const [t0, t1] = FRONT.bedsideTable;
+  // The small table, under a white cloth.
+  add('warm', R(box(t0 + 8, 384, t1 - 8, FEET), 1));
+  add('light', R([[t0 - 4, 376], [t1 + 4, 376], [t1 + 8, 404], [t0 - 8, 404]], 1));
+  // Bed: dark gap, footboard (left), headboard (right), frame, mattress, pillow.
+  add('dark', R(box(m.x0 + 6, 404, m.x1 - 6, FEET), 1.2), false);
+  add('warm', R(box(m.x0 - 14, 340, m.x0 + 6, FEET)));
+  add('warm', R(box(m.x1 - 6, 300, m.x1 + 14, FEET)));
+  add('warm', R(box(m.x0, 403, m.x1, 410), 0.8));
+  add('light', R(box(m.x0, m.top, m.x1, m.bottom)));
+  add('light', R(oval(m.x1 - 36, 377, 30, 9, 14)));
+  // His armchair: seat, back, arms, legs.
+  const c = FRONT.chair;
+  add('warm', R(box(c - 26, 394, c + 34, 412), 1.2));
+  add('warm', R(box(c + 22, 300, c + 40, 412), 1.2));
+  add('warm', R(box(c - 30, 360, c - 16, 400), 1));
+  add('dark', R(box(c - 24, 412, c - 18, FEET), 0.5));
+  add('dark', R(box(c + 30, 412, c + 36, FEET), 0.5));
+}
+
+function hall(add, R, rng) {
   // Mirror: frame ring and glass.
   const [mx, my] = SPOTS.mirror;
   add('warm', toPathMulti([rough(oval(mx, my, 42, 58, 22), 1.4, rng), oval(mx, my, 34, 50, 22).reverse()]), true, 'evenodd');
@@ -158,8 +239,6 @@ export function buildHouse(seed = 2) {
   add('dark', R(box(2780, 168, 2850, 280), 1), false);
   add('warm', R(box(2786, 174, 2844, 274), 1), false);
   add('light', R(oval(2846, 316, 5, 5, 8), 0.4));
-
-  return { pieces, holes: HOLES, spots: SPOTS, width: W, clothFront };
 }
 
 function window_(add, R, x1, x2, curtains = true) {

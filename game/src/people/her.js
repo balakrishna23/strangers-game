@@ -35,9 +35,15 @@ export function herSpec() {
   const fingerLines = [[[1.4, -83], [1.8, -75.2]], [[3.4, -83.2], [3.6, -74.8]]];
   const knuckle = [[0.2, -86.2], [5, -86.4]];
 
+  // Soft mitts over her hands (chapters 3 and 4), so she can't pull at the tube.
+  const mitt = [[-3.2, -96], [7.6, -96], [9.6, -88], [9.4, -78], [6.4, -71.6], [0.6, -71.4], [-2.6, -76], [-3.8, -86]];
+  const mittCuff = [[-3.6, -97.5], [8, -97.5], [8.2, -93], [-3.8, -93]];
+  const mitted = (s) => (b) => !!(b.style.mitts && b.style.mitts[s]);
+
   function arm(s) {
     const up = 'upper' + s, fo = 'fore' + s, ha = 'hand' + s;
     const edge = s === 'N';
+    const bare = (b) => !mitted(s)(b);
     add(up, 'dark', P(upperSleeve), { show: day, edge });
     add(up, 'light', P(upperSleeve), { show: night, edge });
     add(up, 'dark', P(elbowCap, 0.1), { show: day, outline: false });
@@ -45,9 +51,12 @@ export function herSpec() {
     add(fo, 'dark', P(foreSleeve), { show: day, edge });
     add(fo, 'light', P(foreSleeve), { show: night, edge });
     add(fo, 'dark', P(cuff, 0.1), { show: day, edge: true });
-    add(ha, 'warm', P(hand, 0.15), { edge });
-    lines(ha, 'dark', fingerLines, 0.45);
-    line(ha, 'dark', knuckle, 0.4);
+    add(ha, 'warm', P(hand, 0.15), { edge, show: bare });
+    lines(ha, 'dark', fingerLines, 0.45, { show: bare });
+    line(ha, 'dark', knuckle, 0.4, { show: bare });
+    add(ha, 'light', P(mitt, 0.2), { edge: true, show: mitted(s) });
+    add(ha, 'light', P(mittCuff, 0.1), { edge: true, show: mitted(s) });
+    line(ha, 'dark', [[0.4, -88], [6, -88.6]], 0.4, { show: mitted(s) });
   }
 
   // ----- Leg shapes -----
@@ -152,6 +161,12 @@ export function herSpec() {
     [[2, -192.6], [-5.6, -192], [-10.6, -187.6]],
   ], 0.4);
 
+  // The feeding tube: a thin line from her nose, taped to her cheek, back over her ear.
+  // Small, and never in close-up.
+  const tubed = (b) => !!b.style.tube;
+  line('head', 'light', [[16.4, -180.2], [12.6, -178.4], [6, -178.6], [0.4, -180.2], [-3.4, -176], [-5.2, -168], [-6.4, -160]], 0.9, { show: tubed });
+  add('head', 'light', P(box4(7, -181.4, 11.4, -176.6), 0.1), { outline: false, show: tubed });
+
   // ----- Near arm, in front of everything -----
   arm('N');
 
@@ -204,6 +219,14 @@ export function herSpec() {
         legs: { N: { hip: 0, knee: 0.08, ankle: 0.05 }, F: { hip: 0.03, knee: 0.14, ankle: 0.05 } },
         arms: { N: { sh: -0.06, el: -0.02 }, F: { sh: -0.04, el: 0 } },
       },
+      // Lying propped on pillows, head and shoulders raised a little (chapters 3 and 4).
+      // The body leans back 0.39 from lying flat, so the hips bend forward by as much and
+      // the legs lie along the mattress. Hands rest on her middle.
+      propped: {
+        hipY: -90, tilt: -1.18, lean: 0, hunch: 0.1, neck: 0.12, head: -0.1,
+        legs: { N: { hip: 0.39, knee: 0.08, ankle: 0.05 }, F: { hip: 0.42, knee: 0.14, ankle: 0.05 } },
+        arms: { N: { sh: 0.1, el: 0.75 }, F: { sh: 0.06, el: 0.8 } },
+      },
       // Sitting up in bed, legs still along the mattress.
       sitBed: {
         hipY: -88, tilt: 0, lean: 0.22, hunch: 0.3, neck: 0.16, head: -0.36,
@@ -218,6 +241,8 @@ export function herSpec() {
     parts,
   };
 }
+
+function box4(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
 
 // The skirt as one shape from hips to hem, following both legs.
 function skirt(b, hemLen) {
