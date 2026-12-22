@@ -137,7 +137,8 @@ export class Press {
   // One frame.
   // scene: { camX, drift, paper, keyAlpha, items, marks }
   // item: { path, ink, m (DOMMatrix, local to world units), outline, outlineAlpha, rule,
-  //         split (extra misprint for this item only, world units), hidden }
+  //         split (extra misprint for this item only, world units), hidden,
+  //         stroke (draw as a line this wide instead of a fill), outlineW }
   frame(scene) {
     const { ctx, sctx, s, W, H } = this;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -165,14 +166,30 @@ export class Press {
       for (const it of scene.items) {
         if (it.hidden) continue;
         this.itemTransform(sctx, base, it, scene.camX, ink);
+        if (it.stroke) {
+          // A line (wrinkle, finger, strand): knocked out and printed as a stroke.
+          sctx.lineWidth = it.stroke;
+          sctx.lineCap = 'round';
+          sctx.lineJoin = 'round';
+          sctx.globalCompositeOperation = 'destination-out';
+          sctx.strokeStyle = '#000'; // knockouts need solid paint (the last style may be a speckle pattern)
+          sctx.stroke(it.path);
+          if (it.ink === ink) {
+            sctx.globalCompositeOperation = 'source-over';
+            sctx.strokeStyle = INKS[ink] || INKS.dark;
+            sctx.stroke(it.path);
+          }
+          continue;
+        }
         sctx.globalCompositeOperation = 'destination-out';
+        sctx.fillStyle = '#000';
         sctx.fill(it.path, it.rule || 'nonzero');
         if (ink === 'key') {
           if (it.outline && it.outlineAlpha > 0) {
             sctx.globalCompositeOperation = 'source-over';
             sctx.globalAlpha = Math.min(1, it.outlineAlpha);
             sctx.strokeStyle = INKS.dark;
-            sctx.lineWidth = 2;
+            sctx.lineWidth = it.outlineW || 2;
             sctx.lineJoin = 'round';
             sctx.stroke(it.path);
             sctx.globalAlpha = 1;

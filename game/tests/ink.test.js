@@ -9,6 +9,9 @@ const source = readFileSync(new URL('../ink/chapter-2.ink', import.meta.url), 'u
 test('chapter 2 ink compiles and every knot the script uses has lines', () => {
   const lines = createLines(ink, source);
   const knots = [
+    'm_curtains', 'm_wake', 'm_sit_up', 'm_legs', 'm_teeth', 'm_teeth_done', 'm_teeth_later', 'm_dress',
+    'm_buttons', 'm_buttons_done', 'm_stand', 'm_stand_count', 'm_stood', 'm_walk', 'm_hair', 'm_hair_done', 'm_pills',
+    'm_cup', 'm_breakfast', 'm_eat_1', 'm_eat_2', 'm_eat_3',
     'offer', 'spoon_1', 'cough', 'spoon_3', 'plate_swap', 'spoon_4', 'spoon_5', 'who_are_you',
     'wants_home', 'you_are_home', 'note', 'note_again', 'lost', 'bed_empty', 'bag', 'hooks',
     'mirror_stranger', 'mirror_self', 'photo', 'not_without_bag', 'rug_hole', 'son_arrives',

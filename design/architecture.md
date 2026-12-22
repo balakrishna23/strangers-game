@@ -70,9 +70,11 @@ game dev/
       core/          loop, input, game flow, save, audio, settings
       press/         the ink-layer renderer, hand-jitter, print marks, paper grain
       world/         the house's rooms, objects, floor patches
-      people/        her and her son: body parts and simple movement
+      people/        her and her son: a jointed body (body.js) and each one's shape and poses
       systems/       drift, contrast, hum, notes
-      chapters/      one script per chapter
+      chapters/      one script per chapter; chapter 2 is split into ch2.js (the machinery),
+                     ch2-morning.js and ch2-dusk.js (the scenes) and script.js (small helpers)
+      dev/           the body sample page (sample.html), working copy only
       ui/            printed text with missing letters, menu, the final choice
       tuning.js      every number we'll adjust in playtests, in one place
     ink/             chapter-1.ink ... chapter-4.ink (all the words)
@@ -113,14 +115,30 @@ This is the one unusual part.
    - Add the corner print marks, each slid with its own ink.
 3. **Who owns what:** the Press owns these canvases. At most two scenes are kept (the current one and the next). The old one is freed when a chapter ends.
 
+**Cutting out before filling:** before a person or a moving thing is drawn into an ink, the space it takes is cut out of the other inks, so the layers never mix. The cut must use solid paint. Until 2026-12-22 it reused whatever paint was set last, often the speckle pattern, so parts of outlines showed through the bodies. That bug was in the first slice too; it is fixed.
+
 **The contrast rule:** an object can be seen and used only if its ink differs from its background's ink, or its outline is still strong enough. The same number decides both what you see and what you can use, so they can never disagree.
 
-## 7. Input
+## 7. The bodies
+
+Her and her son are jointed bodies, not stick figures. The code is in `src/people/body.js`; their shapes and poses are in `her.js` and `son.js`.
+
+- **A skeleton:** 16 bones hung from the hips: two for the body, one each for the neck and head, and two each of upper arm, forearm, hand, thigh, shin and foot. Each body part is a flat shape fixed to one bone, drawn in one print ink.
+- **Bending limbs (IK):** to put a hand or foot on a spot, the code works out the knee or elbow angle that reaches it. IK (inverse kinematics) means working back from where the hand must be to how the joints bend.
+- **Poses:** each pose (lying, sitting, standing, bending...) is a set of joint angles or hand and foot spots. Changing pose blends from one to the next over a set time.
+- **Walking:** each foot is either planted on the floor or swinging forward, so feet never slide. The hips rise and fall with each step.
+- **Reaching and looking:** a scene can send either hand to a point, or a point that moves every frame (her mouth, his forearm). The head turns to look at a point.
+- **Small life:** breathing, blinking, and the mouth moving while someone talks.
+- **Hold to do:** a pose change can pause when the player lets go and ease back if they wait, so "hold E to sit up" is her own effort.
+- **Outline:** each body gets one thick outline around its whole shape, and thin lines only where a near arm or leg crosses the body, so it reads clearly without busy inner lines.
+
+## 8. Input
 
 | Action | Keyboard | Mouse |
 |---|---|---|
 | walk | A / D, arrows | click the floor |
 | use | E, Space | click the thing |
+| do it herself (hold) | hold E | hold the left button |
 | hum (hold) | H | right button |
 | look | A / D | mouse near an edge |
 | draw | hold E (signs automatically) | drag |
@@ -131,14 +149,14 @@ This is the one unusual part.
 - **The signature drag** ends cleanly if the browser cancels it.
 - There is no mouse capture and no gamepad in version 1.
 
-## 8. Sound
+## 9. Sound
 
 - Sound starts only after the player's first click (a browser rule).
 - **Three volume groups:** room, effects and music. Each has a slider in settings.
 - **Limits:** at most 8 effects at once, 1 hum for her and 1 for her son. Each sound is freed when it ends.
 - Sound pauses when the tab is hidden, and comes back when it returns.
 
-## 9. Saving
+## 10. Saving
 
 - Saves sit in the browser under one name: `strangers.save.v1`.
 - What's saved:
@@ -149,7 +167,7 @@ This is the one unusual part.
 - It saves at the start of each chapter, and once for the final choice.
 - If the save format changes later, the version number goes up, with a small converter for old saves.
 
-## 10. Speed targets
+## 11. Speed targets
 
 - **Test machine:** Dell G15 laptop (RTX 3050), latest Chrome or Edge, 1920 × 1080, plugged in, tab in front.
 - **Representative test:** the chapter 2 dusk scene, with walking, a coughing fit and humming, played for 2 minutes after a 10-second warm-up.
@@ -167,10 +185,15 @@ This is the one unusual part.
 - A measurement taken with the tab hidden or minimised doesn't count.
 - **Status (2026-12-22):** only a tool check so far. The real test above (a person playing in a normal browser window for 2 minutes) has **not been run**.
   - Tool check: `game/tests/perf.py`, a test copy of Chromium on this laptop's RTX 3050, 1920 × 1080, 10 seconds of walking through the hall.
-  - Result: frame time p95 5.7 ms, p99 5.7 ms, worst 11.2 ms; main-thread work p95 1.3 ms; page load 225 ms from the dev server; JavaScript memory 9 MB.
+  - Result for revision 1 (stick figures): frame time p95 5.7 ms, p99 5.7 ms, worst 11.2 ms; main-thread work p95 1.3 ms; page load 225 ms from the dev server; JavaScript memory 9 MB.
+  - Result for revision 2 (jointed bodies), 10 seconds each of two scenes:
+    - hall walk at dusk: frame time p95 11.1 ms, p99 11.2 ms, worst 16.7 ms; work p95 5.2 ms;
+    - bedroom in the morning, both bodies moving: frame time p95 11.2 ms, p99 16.6 ms, worst 16.8 ms; work p95 4.5 ms;
+    - page load 232 ms; JavaScript memory 12 MB.
+    - Both scenes meet every target, but the bodies cost about four times the work of the stick figures. Watch this as more is added.
   - Not measured: graphics memory, a coughing fit or humming during the measurement, other browsers.
 
-## 11. Accessibility
+## 12. Accessibility
 
 - An "Always show full words" setting.
 - A text size setting.
@@ -178,7 +201,7 @@ This is the one unusual part.
 - A "Reduce motion" setting turns off the coughing shake.
 - The game can be played with the mouse alone or the keyboard alone, and nothing is timed.
 
-## 12. Tests
+## 13. Tests
 
 - **Logic tests,** run on the laptop with no browser:
   - drift numbers;
@@ -186,11 +209,12 @@ This is the one unusual part.
   - save and load, including old saves;
   - the input map;
   - every game flow move in section 5.
-- **"Does it start" check:** Playwright opens the game, checks for errors and jumps to chapter 2 using a dev-only button. Dev-only means the button exists only in the working copy, never in the release.
+- **Body tests:** the bending limbs reach their spots, feet stay planted while walking, poses blend, sitting puts the feet where asked.
+- **Scripted run:** `game/tests/smoke.py` opens the game in a test browser and plays the whole of chapter 2. In the morning it acts on each prompt the way a player would (holds E, holds H, walks right, presses E); for the dusk it uses dev helpers to move her. It takes screenshots and fails on any page error.
 - **Real playtests:** people playing with no help. Only these show whether the game works for players.
-- **Status:** none written or run yet.
+- **Status (2026-12-22):** 40 logic and body tests pass. The scripted run is described under the build status below. No playtests yet.
 
-## 13. Dev tools (working copy only, never shipped)
+## 14. Dev tools (working copy only, never shipped)
 
 Press F2 to open a labelled dev panel with:
 - a drift slider;
@@ -200,7 +224,7 @@ Press F2 to open a labelled dev panel with:
 
 Anything recorded with the panel's help is marked as such, never passed off as a real playthrough.
 
-## 14. Building the test slice, step by step
+## 15. Building the test slice, step by step
 
 Each step ends with something you can see in the browser.
 
@@ -212,13 +236,15 @@ Each step ends with something you can see in the browser.
 6. **Her son and his words:** ink dialogue, with letters dropping out.
 7. **Hum and sound:** hold to hum along. Drift dips. Room sound and effects.
 8. **Dusk:** time passing, the mirror changing, the bag, the door.
-9. **Check it:** speed measurements (section 10), the logic tests, then 3 to 5 playtests.
+9. **Check it:** speed measurements (section 11), the logic tests, then 3 to 5 playtests.
 
 **Build status (2026-12-22):** steps 1 to 8 are built on the `slice-ch2-dusk` branch. In step 9, the logic tests pass, a scripted run in a test browser plays the slice from start to end with no errors, and the speed tool check is done. The playtests and the real speed test have not been run.
 
+**Revision 2 (2026-12-22):** the stick figures were replaced by the jointed bodies in section 7, and the morning was added before the dusk, so chapter 2 is now one whole day. The scripted run plays the whole day. Still not done: playtests, listening to the sound, and the real speed test.
+
 **One change from the plan:** the white plate now fades between drift 0.4 and 0.62, not at 0.55. Chapter 2 starts at 0.45, so with the old rule the plate was nearly invisible from the first frame and the player could never see it go.
 
-## 15. Still open
+## 16. Still open
 
 - The exact steps to turn ink files into game data with inkjs 2.4. Check when step 6 starts.
 - The font: Atkinson Hyperlegible is free under the SIL Open Font Licence. Confirm before release, and keep a copy with the game.

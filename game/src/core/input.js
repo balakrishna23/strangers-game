@@ -43,10 +43,11 @@ export class Input {
       const r = target.getBoundingClientRect();
       const px = ((e.clientX - r.left) / r.width) * target.width;
       const py = ((e.clientY - r.top) / r.height) * target.height;
-      if (e.button === 0) this.clicks.push({ px, py });
+      if (e.button === 0) { this.clicks.push({ px, py }); this.held.add('usePointer'); }
       if (e.button === 2) { this.rightHeld = true; this.held.add('hum'); }
     });
     window.addEventListener('pointerup', (e) => {
+      if (e.button === 0) this.held.delete('usePointer');
       if (e.button === 2) { this.rightHeld = false; this.held.delete('hum'); }
     });
     window.addEventListener('pointercancel', () => this.releaseAll());
@@ -70,7 +71,10 @@ export class Input {
   }
 
   axis() { return walkAxis(this.held); }
-  isHeld(action) { return this.held.has(action); }
+  isHeld(action) {
+    if (action === 'use') return this.held.has('use') || this.held.has('usePointer');
+    return this.held.has(action);
+  }
 
   endFrame() { this.pressed.clear(); }
 

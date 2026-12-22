@@ -17,13 +17,29 @@ export const SPOTS = {
   bedroom: [0, 960],
   dining: [960, 1920],
   hall: [1920, W],
-  herChair: 1650,                       // her hip when seated at the table
-  sonStool: 1550,
-  plate: [1478, 344],
+  // Bedroom, morning.
+  window: [120, 260],
+  sonAtWindow: 196,
+  herInBed: 520,                        // her hip lying in bed (head on the pillow, to the left)
+  sonBedside: 664,                      // sitting on the bed, facing her
+  sonInFront: 566,                      // standing in front of her as she sits on the bed edge
+  chest: 860,
+  bedsideTable: [296, 370],
+  mattress: { x0: 398, x1: 738, top: 384, bottom: 404 },
+  // Dining room.
+  herChair: 1556,                       // her hip when seated at the table (facing left)
+  sonStool: 1446,                       // his hip on the stool, across the corner of the table from her
+  sonBehind: 1604,                      // standing behind her chair
+  plate: [1492, 344],
+  bowl: [1508, 347],                    // her porridge, in front of her
+  bowlEnd: [1330, 347],                 // where he leaves it to cool
+  cup: [1486, 347],                     // her two-handled cup
+  pillBox: [1456, 347],                 // in front of him
+  glassOnTable: [1398, 347],
   cupboard: 1840,
   note: [443, 222],                     // the last note, by the bed
   bed: [384, 752],
-  bagUnderBed: [520, FEET],
+  bagUnderBed: [560, FEET],
   bagByBed: [790, FEET],
   hooks: [2030, 2140],
   mirror: [2200, 190],
@@ -58,17 +74,22 @@ export function buildHouse(seed = 2) {
   }
 
   // ---------- Bedroom ----------
-  window_(add, R, 120, 260);
+  window_(add, R, 120, 260, false);
+  add('dark', R(box(80, 86, 300, 92), 0.6), false); // curtain rail
   // Tape marks where notes used to be.
   tape(add, R, 300, 160, rng);
   tape(add, R, 836, 250, rng);
-  // Bed: headboard, footboard, mattress, blanket, pillow, the dark gap underneath.
-  add('dark', R(box(404, 372, 732, FEET), 1.5), false);
-  add('warm', R(box(384, 250, 404, FEET)));
-  add('warm', R(box(732, 300, 752, FEET)));
-  add('light', R(box(398, 336, 738, 374)));
-  add('light', R([[470, 322], [738, 326], [742, 362], [466, 360]]));
-  add('light', R(oval(432, 330, 30, 12, 14)));
+  // Bedside table.
+  add('warm', R(box(302, 384, 364, FEET), 1));
+  add('warm', R(box(296, 376, 370, 385), 0.8));
+  add('dark', R(box(310, 404, 356, 407), 0.4), false);
+  // Bed: the dark gap underneath (where the bag is), headboard, footboard, mattress, pillow.
+  add('dark', R(box(404, 404, 732, FEET), 1.2), false);
+  add('warm', R(box(384, 300, 404, FEET)));
+  add('warm', R(box(732, 340, 752, FEET)));
+  add('warm', R(box(398, 403, 738, 410), 0.8));
+  add('light', R(box(398, 384, 738, 404)));
+  add('light', R(oval(434, 377, 30, 9, 14)));
   // The last note, low by the bed where nobody looked. Its words are drawn by the UI.
   add('light', R([[420, 200], [466, 198], [468, 246], [422, 248]], 1.2));
   add('light', R(box(426, 192, 440, 202), 0.6));
@@ -93,16 +114,16 @@ export function buildHouse(seed = 2) {
   add('dark', R(box(1500, 400, 1510, FEET), 0.8));
   add('light', R([[1236, 334], [1516, 334], [1524, 356], [1228, 356]], 1.4));
   add('light', R([[1228, 356], [1524, 356], [1520, 404], [1232, 404]], 1.6));
-  // Cup.
-  add('dark', R([[1340, 322], [1362, 322], [1360, 342], [1342, 342]], 1));
-  // Her chair (she sits facing the table, so its back is on her right).
-  add('warm', R(box(1626, 402, 1678, 410), 1));
-  add('warm', R(box(1670, 300, 1678, FEET), 0.8));
-  add('warm', R(box(1628, 410, 1634, FEET), 0.8));
-  // His stool.
-  add('warm', R(box(1528, 408, 1572, 416), 1));
-  add('warm', R(box(1532, 416, 1538, FEET), 0.6));
-  add('warm', R(box(1562, 416, 1568, FEET), 0.6));
+  // The cloth's front is drawn again over him when he sits on the far side of the table.
+  const clothFront = pieces[pieces.length - 1];
+  // His stool, on the far side of the table, so he faces her across the corner.
+  add('warm', R(box(1424, 398, 1468, 406), 1));
+  add('warm', R(box(1428, 406, 1434, FEET), 0.6));
+  add('warm', R(box(1458, 406, 1464, FEET), 0.6));
+  // Her chair at the end of the table (she sits facing the table, so its back is on her right).
+  add('warm', R(box(1536, 402, 1592, 410), 1));
+  add('warm', R(box(1584, 296, 1592, FEET), 0.8));
+  add('warm', R(box(1538, 410, 1544, FEET), 0.8));
   // Cupboards with picture labels (a cup, a plate).
   add('warm', R(box(1780, 230, 1904, FEET), 1.6));
   add('dark', R(box(1840, 236, 1844, FEET - 4), 0.5), false);
@@ -138,16 +159,18 @@ export function buildHouse(seed = 2) {
   add('warm', R(box(2786, 174, 2844, 274), 1), false);
   add('light', R(oval(2846, 316, 5, 5, 8), 0.4));
 
-  return { pieces, holes: HOLES, spots: SPOTS, width: W };
+  return { pieces, holes: HOLES, spots: SPOTS, width: W, clothFront };
 }
 
-function window_(add, R, x1, x2) {
+function window_(add, R, x1, x2, curtains = true) {
   add('dark', R(box(x1 - 8, 102, x2 + 8, 298), 1.2));
   add('warm', R(box(x1, 110, x2, 290), 1.6));
   add('dark', R(box((x1 + x2) / 2 - 3, 110, (x1 + x2) / 2 + 3, 290), 0.6), false);
   add('dark', R(box(x1, 196, x2, 202), 0.6), false);
+  if (!curtains) return; // the bedroom curtains move, so they are drawn each frame
   add('light', R([[x1 - 26, 92], [x1 + 6, 92], [x1 - 2, 318], [x1 - 34, 318]], 2));
   add('light', R([[x2 - 6, 92], [x2 + 26, 92], [x2 + 34, 318], [x2 + 2, 318]], 2));
+  add('dark', R(box(x1 - 40, 86, x2 + 40, 92), 0.6), false);
 }
 
 // Two strips of old tape and nothing between them.
@@ -213,5 +236,5 @@ export const TARGETS = [
   { id: 'photo', box: [2596, 164, 2656, 240], at: 2440, range: 80, label: 'Look at the photo' },
   { id: 'bench', box: [2286, 376, 2404, FEET + 6], at: 2345, range: 60, label: 'Sit on the bench' },
   { id: 'door', box: [2760, 140, 2870, FLOOR], at: 2440, range: 60, label: 'Go to the door' },
-  { id: 'chair', box: [1620, 296, 1682, FEET + 6], at: 1650, range: 60, label: 'Sit down' },
+  { id: 'chair', box: [1530, 290, 1600, FEET + 6], at: 1556, range: 60, label: 'Sit down' },
 ];

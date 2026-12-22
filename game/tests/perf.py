@@ -1,7 +1,8 @@
 """Speed check on this laptop's graphics card, using a test copy of Chromium.
 
-What this measures: frame times and the game's own work per frame, while she walks
-through the hall at full HD, plus page load time and JavaScript memory.
+What this measures: frame times and the game's own work per frame at full HD in two
+scenes (she walks through the hall at dusk; both bodies move in the bedroom in the
+morning), plus page load time and JavaScript memory.
 What it does not measure: a real person playing in a normal browser window, graphics
 memory, or other browsers. Treat the numbers as a tool check, not as the final answer.
 
@@ -38,12 +39,20 @@ with sync_playwright() as p:
     )
     page.get_by_role("button", name="Begin").click()
     page.get_by_role("button", name="Continue").click()
-    page.evaluate("window.__strangers.jump('wander')")
-    page.evaluate("window.__strangers.game.chapter.her.walkTo(2400)")
-    page.wait_for_timeout(1000)
-    page.evaluate("window.__strangers.game.loop.reset()")
-    page.wait_for_timeout(11000)
-    stats = page.evaluate("window.__strangers.stats()")
+
+    def measure(section, setup=None):
+        page.evaluate(f"window.__strangers.jump('{section}')")
+        if setup:
+            page.evaluate(setup)
+        page.wait_for_timeout(1000)
+        page.evaluate("window.__strangers.game.loop.reset()")
+        page.wait_for_timeout(11000)
+        return page.evaluate("window.__strangers.stats()")
+
+    scenes = {
+        "dusk_hall_walk": measure("wander", "window.__strangers.game.chapter.her.walkTo(2400)"),
+        "morning_bedroom_teeth": measure("teeth"),
+    }
     heap_mb = page.evaluate(
         "performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null"
     )
@@ -56,7 +65,6 @@ print(json.dumps({
     "canvas": size,
     "load_ms_dev_server": load_ms,
     "js_heap_mb": heap_mb,
-    "frame_ms": stats["frameMs"],
-    "work_ms": stats["workMs"],
+    "scenes": {k: {"frame_ms": v["frameMs"], "work_ms": v["workMs"]} for k, v in scenes.items()},
     "targets": {"frame_p95": 16.7, "frame_p99": 25, "worst": 50, "work": 8, "load_ms": 3000},
 }, indent=2))

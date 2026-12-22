@@ -1,6 +1,112 @@
-// Chapter 2: The spoon. Test slice: dusk, from the first spoon to the spoon after the rug.
+// Chapter 2: The spoon. One day, from waking to night.
+// Morning knots start with m_; the dusk knots follow.
 // Each line is tagged with who says it: #son, #her or #narration.
 // Plain words only: nobody is named, and no place is named.
+
+// ---------- Morning ----------
+
+=== m_curtains ===
+Morning. #son
+There. Look at that. Sun's out. #son
+-> DONE
+
+=== m_wake ===
+There you are. #her
+I dreamt I was small. Mother was calling me in. #her
+Was she? #son
+-> DONE
+
+=== m_sit_up ===
+Let's sit you up. Slowly. #son
+-> DONE
+
+=== m_legs ===
+Legs over the side. That's it. #son
+-> DONE
+
+=== m_teeth ===
+Teeth. Do it with me. #son
+-> DONE
+
+=== m_teeth_done ===
+Good. All done. #son
+-> DONE
+
+=== m_teeth_later ===
+Later, then. #son
+-> DONE
+
+=== m_dress ===
+Let's get you dressed. #son
+-> DONE
+
+=== m_buttons ===
+Can you do the buttons? #son
+I can do my own buttons. #her
+-> DONE
+
+=== m_buttons_done ===
+There. #her
+That's it. #son
+-> DONE
+
+=== m_stand ===
+Hold on to my arms. #son
+Nose over your toes. #son
+-> DONE
+
+=== m_stand_count ===
+Ready, steady, stand. #son
+-> DONE
+
+=== m_stood ===
+There we are. #son
+-> DONE
+
+=== m_walk ===
+Breakfast. No hurry. #son
+-> DONE
+
+=== m_hair ===
+Now, this hair. #son
+-> DONE
+
+=== m_hair_done ===
+Is it straight? #her
+Perfect. #son
+-> DONE
+
+=== m_pills ===
+Tablets first. #son
+What are they for? #her
+To keep you going. #son
+-> DONE
+
+=== m_cup ===
+Both hands. Small sips. #son
+-> DONE
+
+=== m_breakfast ===
+Porridge. Careful, it's warm. #son
+-> DONE
+
+=== m_eat_1 ===
+Did you make this? #her
+Same as every morning. #son
+-> DONE
+
+=== m_eat_2 ===
+It's going to rain later. #son
+-> DONE
+
+=== m_eat_3 ===
+Is Mother coming today? #her
+Not today. #son
+Tomorrow, then. #her
+Maybe tomorrow. #son
+-> DONE
+
+// ---------- Dusk ----------
 
 === offer ===
 Here. Try a little. #son

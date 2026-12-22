@@ -1,5 +1,5 @@
-"""Smoke test: opens the slice in a real (headless) browser, plays through it with the
-dev helpers, takes screenshots and checks for errors.
+"""Smoke test: opens the slice in a real (headless) browser, plays the whole day (morning by
+acting on each prompt, dusk with the dev helpers), takes screenshots and checks for errors.
 
 This proves the page loads and the script can reach the end. It does NOT prove the game
 is fun, clear or smooth: that needs people playing it, and frame times on the real laptop.
@@ -10,6 +10,7 @@ Run (with the dev server on port 5179):  python tests/smoke.py
 import glob
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -31,8 +32,13 @@ def state(page):
 def wait_for(page, js, timeout=60, what=""):
     end = time.time() + timeout
     while time.time() < end:
-        if page.evaluate(js):
-            return True
+        try:
+            if page.evaluate(js):
+                return True
+        except Exception as e:
+            # The dev server may reload the page once while it starts; keep waiting.
+            if "context was destroyed" not in str(e):
+                raise
         page.wait_for_timeout(200)
     raise AssertionError(f"timed out waiting for {what or js}")
 
@@ -54,6 +60,52 @@ def launch(p):
         return p.chromium.launch(args=args, executable_path=found[-1])
 
 
+MORNING = ["wake", "teeth", "dress", "walk", "hair", "pills", "breakfast", "day"]
+
+
+def play_morning(page, limit=480):
+    """Act on what the game asks for, the way a player would, until the dusk table starts.
+    Takes a picture at the start of each morning section and part way into each long press."""
+    end = time.time() + limit
+    holding, held_since, seen, shots = None, 0.0, [], set()
+    while time.time() < end:
+        c = state(page)["chapter"]
+        sec = c["section"]
+        if sec == "table":
+            break
+        if sec not in seen:
+            seen.append(sec)
+            shot(page, f"m{MORNING.index(sec) + 1:02d}-{sec}")
+        hint = c["hint"] or ""
+        want = None
+        if "Hold <kbd>E" in hint:
+            want = "KeyE"
+        elif "<kbd>H" in hint:
+            want = "KeyH"
+        elif sec == "walk" and c["control"]["walk"]:
+            want = "KeyD"
+        if want != holding:
+            if holding:
+                page.keyboard.up(holding)
+            if want:
+                page.keyboard.down(want)
+                held_since = time.time()
+            holding = want
+        if holding and time.time() - held_since > 1.5:
+            what = re.sub(r"[^a-z]+", "-", re.sub(r"<[^>]+>", " ", hint).lower().split(" to ")[-1]).strip("-")
+            name = f"m{MORNING.index(sec) + 1:02d}-{sec}-{what}"
+            if name not in shots:
+                shots.add(name)
+                shot(page, name)
+        if not want and c["control"]["use"] and len(c["control"]["targets"]) == 1 and not c["speaking"]:
+            page.keyboard.press("KeyE")
+            page.wait_for_timeout(300)
+        page.wait_for_timeout(150)
+    if holding:
+        page.keyboard.up(holding)
+    return {"sections_seen": seen}
+
+
 with sync_playwright() as p:
     browser = launch(p)
     page = browser.new_page(viewport={"width": 1280, "height": 720})
@@ -71,10 +123,19 @@ with sync_playwright() as p:
     assert state(page)["flow"] == "note"
     shot(page, "02-content-note")
     page.get_by_role("button", name="Continue").click()
-    page.wait_for_timeout(3500)
+    page.wait_for_timeout(1500)
     s = state(page)
-    assert s["flow"] == "chapter" and s["chapter"]["section"] == "table", s
-    shot(page, "03-table-start")
+    assert s["flow"] == "chapter" and s["chapter"]["section"] == "wake", s
+    shot(page, "03-wake-start")
+
+    # The morning: do whatever the game asks (hold E, hold H, walk right, press E) until dusk.
+    results["morning"] = play_morning(page)
+    c = state(page)["chapter"]
+    assert c["section"] == "table", c
+    for fact in ("ch2.brushed", "ch2.buttons_herself", "ch2.stood", "ch2.ate_herself"):
+        assert c["facts"].get(fact) is True, (fact, c["facts"])
+    page.wait_for_timeout(1500)
+    shot(page, "20-dusk-table-start")
 
     # Take spoons with E until the plate has been swapped and five spoons are eaten.
     end = time.time() + 150

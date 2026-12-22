@@ -57,8 +57,9 @@ Underneath, it is about who an ending belongs to: the person who wrote it down, 
 2. But her son won't sign it. Therefore two people she barely knows sign instead.
 3. Not trusting the house to keep it, she sews a copy into the lining of her old handbag and tapes notes to her future self around the house.
 
-**Chapter 2: the spoon**
-1. Years later her son feeds her from a dark plate. Most of the notes are gone, and only tape marks remain.
+**Chapter 2: the spoon** (one day, morning to night)
+0. Years later, in the morning, she is at her clearest. She knows her son, copies him brushing his teeth, hums along while he puts her hair up, buttons her own cardigan one hole off, and feeds herself from the white plate. But she asks whether her mother is coming today. Therefore the day goes on, and the light goes.
+1. At dusk her son feeds her, and the white plate vanishes on the white cloth, so he brings a dark one. Most of the notes are gone, and only tape marks remain.
 2. But she coughs on every spoon, and at dusk she doesn't know the man with the spoon. Therefore she packs her handbag to go home to her mother.
 3. But the dark rug in the hall is a hole she can't cross. Therefore her son sits by the rug and hums her song, and she takes one more spoon.
 4. But that night the fever starts.

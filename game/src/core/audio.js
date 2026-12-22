@@ -68,7 +68,7 @@ export class Sound {
     return buf;
   }
 
-  // The quiet hum of a room in the evening.
+  // The quiet hum of a room.
   roomTone() {
     const src = this.ctx.createBufferSource();
     src.buffer = this.brown;
@@ -160,6 +160,105 @@ export class Sound {
     this.short((t) => {
       for (let i = 0; i < 3; i++) this.noiseBurst(t + i * 0.07, { dur: 0.08, freq: 3200, q: 0.6, gain: 0.025, attack: 0.005 });
     }, 0.35);
+  }
+
+  // Curtains pulled back on their rail.
+  curtains() {
+    this.short((t) => {
+      this.noiseBurst(t, { dur: 0.7, freq: 2600, q: 0.5, gain: 0.03, attack: 0.2 });
+      this.noiseBurst(t + 0.3, { dur: 0.5, freq: 1900, q: 0.5, gain: 0.02, attack: 0.15 });
+    }, 0.9);
+  }
+
+  // One toothbrush stroke.
+  brush() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.11, freq: 4600, q: 0.9, gain: 0.018, attack: 0.02 }), 0.15);
+  }
+
+  // A brush through hair: longer and softer.
+  hairStroke() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.45, freq: 3400, q: 0.5, gain: 0.014, attack: 0.12 }), 0.5);
+  }
+
+  // Water poured into a glass.
+  pour() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.6, freq: 900, q: 1.4, gain: 0.03, attack: 0.08 }), 0.7);
+  }
+
+  // The lid of the pill box.
+  click() {
+    this.short((t) => {
+      this.noiseBurst(t, { dur: 0.03, freq: 5200, q: 2, gain: 0.05, attack: 0.002 });
+      this.noiseBurst(t + 0.07, { dur: 0.03, freq: 4100, q: 2, gain: 0.025, attack: 0.002 });
+    }, 0.15);
+  }
+
+  // A small sip.
+  sip() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.3, freq: 1100, q: 2.2, gain: 0.02, attack: 0.1 }), 0.35);
+  }
+
+  // The kitchen clock.
+  tick() {
+    this.short((t) => this.noiseBurst(t, { dur: 0.025, freq: 2600, q: 3, gain: 0.03, attack: 0.002 }), 0.05);
+  }
+
+  // Birds outside, now and then, while the morning lasts.
+  startBirds() {
+    if (!this.ctx || this.birdTimer) return;
+    const chirp = () => {
+      const t0 = this.ctx.currentTime;
+      const n = 2 + Math.floor(Math.random() * 3);
+      const base = 2800 + Math.random() * 1400;
+      for (let i = 0; i < n; i++) {
+        const t = t0 + i * (0.11 + Math.random() * 0.05);
+        const o = this.ctx.createOscillator();
+        o.frequency.setValueAtTime(base, t);
+        o.frequency.exponentialRampToValueAtTime(base * 1.35, t + 0.05);
+        o.frequency.exponentialRampToValueAtTime(base * 0.9, t + 0.09);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.012, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1);
+        o.connect(g).connect(this.master);
+        o.start(t);
+        o.stop(t + 0.12);
+      }
+      this.birdTimer = setTimeout(chirp, 1800 + Math.random() * 4200);
+    };
+    this.birdTimer = setTimeout(chirp, 600);
+  }
+
+  stopBirds() {
+    clearTimeout(this.birdTimer);
+    this.birdTimer = null;
+  }
+
+  // Rain on the window, from the afternoon on.
+  startRain(level = 0.05) {
+    if (!this.ctx) return;
+    if (this.rain) { this.rain.out.gain.setTargetAtTime(level, this.ctx.currentTime, 2); return; }
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noise;
+    src.loop = true;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1500;
+    bp.Q.value = 0.4;
+    const out = this.ctx.createGain();
+    out.gain.value = 0;
+    out.gain.setTargetAtTime(level, this.ctx.currentTime, 3);
+    src.connect(bp).connect(out).connect(this.master);
+    src.start();
+    this.rain = { src, out };
+  }
+
+  stopRain() {
+    if (!this.rain) return;
+    const t = this.ctx.currentTime;
+    this.rain.out.gain.setTargetAtTime(0, t, 0.5);
+    this.rain.src.stop(t + 3);
+    this.rain = null;
   }
 
   // A hummed voice: one oscillator gliding between notes, through a soft filter.
@@ -285,5 +384,7 @@ export class Sound {
   stopAll() {
     for (const name of Object.keys(this.voices)) this.stopVoice(name);
     this.stopBreath();
+    this.stopBirds();
+    this.stopRain();
   }
 }

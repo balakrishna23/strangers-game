@@ -46,7 +46,7 @@ export class Game {
 
     // Behind the title, the dining room sits still, lightly out of line.
     this.makeChapter();
-    this.chapter.start('table');
+    this.chapter.start('wake');
     this.chapter.fade = 0.35;
     this.chapter.fadeTarget = 0.35;
 
@@ -76,7 +76,7 @@ export class Game {
     if (to === 'title') {
       this.menus.title();
       if (from !== 'boot') {
-        this.chapter.start('table');
+        this.chapter.start('wake');
         this.chapter.fadeTarget = 0.35;
       }
       this.titleIdle = true;
@@ -88,7 +88,7 @@ export class Game {
       this.titleIdle = false;
       this.canvas.focus();
       if (info.fresh) {
-        this.chapter.start('table');
+        this.chapter.start('wake');
       } else {
         this.sound.resume();
       }

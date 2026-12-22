@@ -65,3 +65,31 @@ export function toPathMulti(list) {
   }
   return path;
 }
+
+// An open line (for strokes: wrinkles, finger lines, hair strands).
+export function toLine(pts) {
+  const path = new Path2D();
+  path.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) path.lineTo(pts[i][0], pts[i][1]);
+  return path;
+}
+
+// Several small dots in one path (stubble, buttons).
+export function toDots(list, r) {
+  const path = new Path2D();
+  for (const [x, y] of list) {
+    path.moveTo(x + r, y);
+    path.arc(x, y, r, 0, Math.PI * 2);
+  }
+  return path;
+}
+
+// Several open lines in one path.
+export function toLines(list) {
+  const path = new Path2D();
+  for (const pts of list) {
+    path.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) path.lineTo(pts[i][0], pts[i][1]);
+  }
+  return path;
+}

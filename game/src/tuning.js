@@ -10,10 +10,11 @@ export const INKS = {
 export const TUNING = {
   world: { height: 600, floorY: 430, laneY: 462, houseWidth: 2880 },
 
-  walk: { her: 62, son: 92, stepEvery: Math.PI },
+  walk: { her: 50, son: 92 },
 
   drift: {
-    ch2Start: 0.45,       // drift when chapter 2 begins
+    morningStart: 0.12,   // drift when she wakes: the clearest she will be all day
+    ch2Start: 0.45,       // drift when the dusk part of chapter 2 begins
     ch2End: 0.85,         // drift when it is fully dark
     coughSpike: 0.25,     // a coughing fit jolts the layers this much
     coughDecay: 1.6,      // seconds for the jolt to fade
@@ -28,6 +29,9 @@ export const TUNING = {
 
   dusk: { perSecond: 1 / 420, perSpoon: 0.07 },
 
+  // The morning creeps on slowly; the afternoon passes in a few seconds (the day scene).
+  morning: { perSecond: 1 / 1800, dayEnd: 0.2, montageSeconds: 14 },
+
   // How far each ink layer slides at drift 1: [x, y, turn in degrees].
   offsets: {
     warm: [6, -5, 0.5],
@@ -36,7 +40,7 @@ export const TUNING = {
     key: [-11, -8, -0.6],
   },
 
-  paper: { day: '#6c8a86', night: '#3e5158' },
+  paper: { dawn: '#4c5f62', day: '#6c8a86', night: '#3e5158' },
 
   text: {
     baseSize: 17,         // world units; scaled to the screen

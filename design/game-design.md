@@ -35,6 +35,7 @@ These are the rules every later decision is checked against.
 |---|---|---|---|
 | Walk | A / D or arrow keys | click the floor to walk there | Ch 1, 2 |
 | Use / touch | E or Space | click the thing | all |
+| Do it herself | hold E | hold the left button | Ch 2 morning: sit up, brush, buttons, stand |
 | Hum | hold H | hold the right button | Ch 2, 4 |
 | Look | A / D | move the mouse to an edge | Ch 3 (she can't move) |
 | Draw | none (hold E to sign automatically) | drag | Ch 1 signature |
@@ -119,10 +120,21 @@ Above 0.5 drift, the hall mirror shows a stranger. In Ch 4 it shows her own face
   7. Passes the mirror and sees her own face. Hums the tune.
 - **Ends:** she puts the handbag away under the bed.
 
-### Chapter 2: The spoon (about 12 minutes). This is the test slice
+### Chapter 2: The spoon (about 20 minutes). This is the test slice
 
-- **Where:** the same house, years later, evening. Drift 0.45 rising to 0.85.
-- **Player does:**
+One whole day in the same house, years later. The morning is the clearest she will be all day; by dusk she is lost. Playing both halves lets the player feel the slide instead of being told about it.
+
+- **Morning (drift 0.12 rising to 0.45).** Her son gets her up the way carers are taught: one step at a time, showing rather than telling, letting her do what she still can. Holding E (or the mouse button) is her doing it herself. Letting go pauses it, and nothing is ever failed.
+  1. He opens the curtains. She wakes and tells him her dream. Hold to sit up, with his hand behind her shoulders.
+  2. He sits facing her and brushes his own teeth slowly. Hold to copy him.
+  3. Dressing happens off screen. Hold to do her own buttons. One goes into the wrong hole; he reaches to fix it, stops, and leaves it.
+  4. Hold to stand, her hands on his forearms, on his count.
+  5. Walk to the table. Reaching her chair is enough: she sits.
+  6. He brushes her hair and hums her song. Hold H to hum along. He puts her hair up, a little crooked.
+  7. Press E to take the tablets from his hand, and again to drink from the cup with two handles.
+  8. Press E to feed herself breakfast, three spoons.
+  9. The day goes by in a short sequence: the light moves, she dozes, the rain starts.
+- **Dusk (drift 0.45 rising to 0.85).**
   1. At the table, presses Use to take each spoon. Sometimes she coughs, and the screen shakes the layers apart for a moment.
   2. The white plate vanishes on the white cloth. Her son quietly swaps in a dark plate.
   3. As the light goes, his words lose letters and the mirror shows a stranger. She wants to go home to her mother, whose photo is by the door.
@@ -130,6 +142,7 @@ Above 0.5 drift, the hall mirror shows a stranger. In Ch 4 it shows her own face
   5. Walks to the front door. At the rug she stops: it's a hole.
   6. Her son sits on the floor by the rug and hums. The player can hum along.
   7. She takes one more spoon from his hand. He leaves her packed bag by her bed.
+- **The echo:** in the morning she feeds herself; at dusk she can't hold the spoon. The same song is hummed in both halves.
 - **Ends:** night. Her breathing turns rough, and the fever starts. This is sound only.
 
 ### Chapter 3: The tube (about 6 minutes)
@@ -171,6 +184,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
 | `ch1.notes.spots` | the three spots chosen | flavour only: where tape marks appear later |
 | `ch1.signature` | the drawn signature | flavour only: shown on the copy in Ch 4 |
 | `ch2.hummed_along` | yes or no | flavour only: her son mentions it in Ch 4 |
+| `ch2.brushed`, `ch2.buttons_herself`, `ch2.stood`, `ch2.ate_herself`, `ch2.morning_hum` | yes or no, for each morning task | flavour only: not used yet; kept for later chapters to call back to |
 | `ch4.promise` | `keep` or `take_back` | decides which ending plays |
 
 - The game saves at the start of each chapter, in the browser's own storage.
@@ -183,8 +197,9 @@ Each fact has a fixed name, so saving and loading can't mix them up.
   - hall (mirror, rug, front door, her mother's photo);
   - bedroom (bed, handbag).
   - The dining room is reused as the front room with her bed for Ch 3 and 4.
-- **Her:** sitting, walking, standing still, in bed, and her hands up close.
-- **Her son:** standing, sitting, sitting on the floor, asleep in a chair.
+- **Her and her son** are jointed bodies, not stick figures: a skeleton of 16 bones with bending knees and elbows, drawn in the flat print inks.
+  - Her: lying, sitting up in bed, sitting, leaning forward to stand, being held, standing, walking with a stoop, crouching.
+  - Her son: standing, bending, sitting on a stool or the bed, offering his arms, kneeling, sitting on the floor.
 - **Others:** the doctor's hands and the two witnesses' hands only.
 - **Things:**
   - plates (white and dark), spoon, cup;
@@ -198,10 +213,10 @@ Each fact has a fixed name, so saving and loading can't mix them up.
 
 ## 8. First test slice
 
-- **Slice name:** `slice-ch2-dusk`, revision 1.
-- **What it is:** Chapter 2, from the first spoon to the spoon after the rug.
+- **Slice name:** `slice-ch2-dusk`, revision 2 (revision 1 was the dusk only).
+- **What it is:** all of Chapter 2, from waking to the spoon after the rug.
 - **Why this one:** it uses almost every system at once (drift, contrast, the rug, missing words, the mirror, humming), and it's the emotional heart.
-- **Start:** she is at the table and her son offers the spoon.
+- **Start:** she wakes in bed as her son opens the curtains.
 - **End:** she takes one more spoon after the rug.
 - **The decision:** whether to hum along with him. What follows from it: drift dips, and she calms enough to eat.
 - **No-fail rule:** every path reaches the end. Waiting is allowed.
@@ -210,7 +225,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
   - most of them notice the plate vanish and the rug stop her;
   - nobody gets stuck;
   - it runs smoothly on this laptop.
-- **Tested so far (2026-12-22):** built, and a scripted test browser can play it from start to end. **Not tested yet:** no person has played it, so none of the "done when" points above are met.
+- **Tested so far (2026-12-22):** built, and a scripted test browser can play the whole day from start to end. **Not tested yet:** no person has played it, so none of the "done when" points above are met.
 
 ## 9. Testing plan
 
