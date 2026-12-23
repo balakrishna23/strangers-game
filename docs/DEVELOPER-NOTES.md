@@ -247,7 +247,7 @@ You can pass a different address as the first argument, for example `python test
 
 The whole-game test follows the on-screen prompts like a player, except at dusk in chapter 2, where it moves her with dev helpers. **It can't tell you whether the game is clear, moving or any good.** It has only been run on Windows.
 
-**Last results (22 December 2026):** all 51 tests passed, and the whole-game test passed with no errors. After that run, one small animation changed (she now lifts the bag onto her lap in chapter 4). That scene was checked on its own, not with another full run. In the speed test, 95% of frames took 11.2 ms or less on an RTX 3050 laptop at 1920 × 1080; the target is 16.7 ms.
+**Last results (December 2026):** all 51 tests passed, and the whole-game test passed with no errors. After that run, one small animation changed (she now lifts the bag onto her lap in chapter 4), so chapters 3 and 4 were played again by script, with both endings, and passed with no errors. In the speed test, 95% of frames took 11.2 ms or less on an RTX 3050 laptop at 1920 × 1080; the target is 16.7 ms.
 
 ## 9. Traps
 
