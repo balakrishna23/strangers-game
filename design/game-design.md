@@ -1,13 +1,13 @@
 # Strangers: game design document
 
 Version 1, 2026-12-22. Written as a plan before the code; section 11 says what is built so far.
-The story behind it is in [story/plot/_index.md](../story/plot/_index.md).
+The story from start to finish is in [docs/STORY.md](../docs/STORY.md); the working plot notes are in [story/plot/_index.md](../story/plot/_index.md).
 
 ## 1. The game in one breath
 
 A short story game played in the browser. You play a grandmother living with dementia, over four chapters in her own house. The house is drawn like a print made from a few inks. The ink layers drift apart as her mind slips, and line up only once, in her one clear moment. At the end you choose whether she keeps the promise she made years earlier, or takes it back.
 
-- **Length:** about 35 minutes.
+- **Length:** planned for about 35 minutes. Not timed with a person yet; the scripted test player takes about 15.
 - **Played on:** desktop browser, keyboard and mouse.
 - **View:** side-on, like looking into a doll's house with the front wall removed.
 - **Players:** adults who like quiet story games. There is a content note at the start.
@@ -39,11 +39,11 @@ These are the rules every later decision is checked against.
 | Hum | hold H | hold the right button | Ch 2, 4 |
 | Look | A / D | move the mouse to an edge | Ch 3 (she can't move) |
 | Draw | none (hold E to sign automatically) | drag | Ch 1 signature |
-| Menu | Esc | menu button | all |
+| Menu | Esc | menu button (not built yet) | all |
 
-- **One "use" button.** When several things are in reach, the order is: a person, then the thing in her hand, then the nearest object.
+- **One "use" button.** When several things are in reach, it picks the nearest.
 - **Accessibility:**
-  - everything can be done with the mouse alone, or the keyboard alone;
+  - everything can be done with the mouse alone, or the keyboard alone (except pausing with the mouse, not built yet);
   - no action is timed;
   - letting go of the hum button, or switching to another tab, always stops humming cleanly.
 
@@ -189,7 +189,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
 | `ch2.hummed_along` | yes or no | flavour only: not used yet (planned: her son mentions it in Ch 4) |
 | `ch2.brushed`, `ch2.buttons_herself`, `ch2.stood`, `ch2.ate_herself`, `ch2.morning_hum` | yes or no, for each morning task | flavour only: not used yet; kept for later chapters to call back to |
 | `ch4.promise` | `keep` or `take_back` | decides which ending plays |
-| `ch4.hummed_along` | yes or no, ending B only | flavour only: whether he says "That's our song" |
+| `ch4.hummed_along` | yes or no, ending B only | flavour only: he says "That's our song" if she did |
 
 - The game saves when each chapter ends, in the browser's own storage, and the title offers to carry on from the next chapter.
 - Replaying a chapter resets only that chapter's facts.
@@ -213,7 +213,7 @@ Each fact has a fixed name, so saving and loading can't mix them up.
   - room tone for each chapter;
   - spoon on plate, a soft cough, breathing at night, the door closing;
   - the tune, hummed by her and by him.
-  - Make the sound effects with the plinkfx skill. The music needs the 4 GB music setup, which hasn't been run yet.
+  - As built: all of it is generated in code (`game/src/core/audio.js`). Nobody has listened to it yet.
 
 ## 8. First test slice
 

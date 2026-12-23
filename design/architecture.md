@@ -1,7 +1,7 @@
 # Strangers: how it's built
 
 Version 1, 2026-12-22. Written as a plan before the code; the status notes in sections 11, 13 and 15 say what is built so far.
-What the game does is in [game-design.md](game-design.md). This page says how it does it.
+What the game does is in [game-design.md](game-design.md). This page says how it does it. If you are new to the code, read [the developer notes](../docs/DEVELOPER-NOTES.md) first.
 
 ## 1. The tools
 
@@ -60,18 +60,19 @@ Each part has one job, and only the part that owns something may change it. For 
 
 ```
 game dev/
+  docs/              the full story, the developer notes, screenshots
   design/            these planning documents
   story/             the story project (research, characters, chapters)
-  game/              the game itself, created when building starts
+  game/              the game itself
     index.html
     package.json
     src/
       main.js        starts everything; runs the loop
-      core/          loop, input, game flow, save, audio, settings
+      core/          loop, input, game flow, save (with the settings), audio
       press/         the ink-layer renderer, hand-jitter, print marks, paper grain
       world/         the house's rooms, objects, floor patches
       people/        her and her son: a jointed body (body.js) and each one's shape and poses
-      systems/       drift, contrast, hum, notes
+      systems/       drift, contrast, missing letters
       chapters/      stage.js: the machinery every chapter shares (running the scenes, hands,
                      eyes, holding E, choosing, the song, drawing bodies, the camera)
                      ch1.js ... ch4.js: one per chapter (its house, sections, scenes, drawing);
@@ -84,11 +85,10 @@ game dev/
                      up close (paper.js: letters, signing, the copy), the final choice (choice.js)
       tuning.js      every number we'll adjust in playtests, in one place
     ink/             chapter-1.ink ... chapter-4.ink (all the words)
-    assets/audio/    sound effects and music
     tests/           logic tests
 ```
 
-Story words live in the ink files, shapes in the world data, and numbers in tuning.js. Code holds none of them, so the writing and the tuning can change without touching code.
+Story words live in the ink files, shapes in the world data, and shared numbers in tuning.js, so most of the writing and tuning can change without touching code. A few words live in code: menus and the content note (`ui/menu.js`), the on-screen hints, and the two final choices (`ch4.js`).
 
 ## 5. Game flow
 
@@ -102,7 +102,7 @@ Story words live in the ink files, shapes in the world data, and numbers in tuni
 | Chapter n (1 to 3) | its last scene ends | Chapter card for n+1 | Save its facts and the next chapter number; free the old canvases when the next starts |
 | Chapter 4 | its ending ends | The end | Save `ch4.promise`; the next chapter goes back to 1 |
 | The end | "Play again" / "Title" | Content note / Title | The closing line about talking to someone |
-| Any chapter | Esc, or the tab hidden | Paused (inside the chapter) | Stop humming, stop held actions, quiet the sound, hide the paper and the choice |
+| Any chapter | Esc | Paused (inside the chapter) | Stop humming, stop held actions, quiet the sound, hide the paper and the choice. **Not built yet:** pausing when the tab is hidden |
 | Paused | resume | the same chapter, where it was | A key must be pressed fresh; nothing old is replayed |
 
 - **The chapter card** names the chapter and when it happens ("Years before", "Years later", "The next day", "That night"). The last picture of the chapter before fades to dark behind it, and its sound (the breathing at the end of chapter 2) carries on under the card.
@@ -153,9 +153,9 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 | hum (hold) | H | right button |
 | look | A / D | mouse near an edge |
 | draw | hold E (signs automatically) | drag |
-| menu | Esc | menu button |
+| menu | Esc | menu button (**not built yet**) |
 
-- **When several things can be used:** a person comes first, then whatever is in her hand, then the nearest object.
+- **When several things can be used:** the nearest one is picked. (The plan was a person first, then what is in her hand; no scene has needed it.)
 - **Switching tabs or clicking away** releases everything held, so humming can never get stuck.
 - **The signature drag** ends cleanly if the browser cancels it.
 - There is no mouse capture and no gamepad in version 1.
@@ -163,9 +163,9 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 ## 9. Sound
 
 - Sound starts only after the player's first click (a browser rule).
-- **Three volume groups:** room, effects and music. Each has a slider in settings.
+- **Volume:** one slider for everything. (The plan was three groups: room, effects and music.)
 - **Limits:** at most 8 effects at once, 1 hum for her and 1 for her son. Each sound is freed when it ends.
-- Sound pauses when the tab is hidden, and comes back when it returns.
+- Sound pauses with the pause screen. **Not built yet:** pausing it when the tab is hidden.
 
 ## 10. Saving
 
@@ -216,7 +216,7 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 - A text size setting.
 - All dialogue is also copied into hidden page text that screen readers can read.
 - A "Reduce motion" setting turns off the coughing shake.
-- The game can be played with the mouse alone or the keyboard alone, and nothing is timed.
+- The game can be played with the mouse alone or the keyboard alone (except that the mouse can't pause it yet), and nothing is timed.
 
 ## 13. Tests
 
@@ -266,6 +266,6 @@ Each step ends with something you can see in the browser.
 
 ## 16. Still open
 
-- The exact steps to turn ink files into game data with inkjs 2.4. Check when step 6 starts.
-- The font: Atkinson Hyperlegible is free under the SIL Open Font Licence. Confirm before release, and keep a copy with the game.
+- ~~How to turn ink files into game data.~~ Settled: inkjs compiles them in the browser when the game loads.
+- The font: the installed package says SIL Open Font Licence 1.1. Include the licence text with the released game.
 - Where to release (for example itch.io). Decide later.
