@@ -42,6 +42,7 @@ Open the address it prints, usually http://localhost:5173/. Headphones help.
 | `npm test` | Runs the 51 tests. No browser needed. |
 | `npm run build` | Makes the finished web page in `game/dist/`. |
 | `npm run preview` | Serves that finished page, so you can check it. |
+| `npm run share` | Packs the whole game into one file, `game/share/Strangers.html`. Send it to someone and they open it with a double-click. |
 
 ## Controls
 
@@ -54,7 +55,7 @@ Open the address it prints, usually http://localhost:5173/. Headphones help.
 | Hum | Hold H | Hold the right button |
 | Sign the paper | Hold E | Draw with the mouse |
 | Choose | A / D then E, or 1 / 2 | Click the line |
-| Pause and settings | Esc | (no button yet) |
+| Pause and settings | Esc | The Pause button, top right |
 
 Nothing can be failed and nothing is timed. The settings can turn off the missing letters, reduce motion, make text larger and change the volume. Progress saves in the browser at the end of each chapter.
 

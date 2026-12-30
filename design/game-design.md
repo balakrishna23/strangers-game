@@ -39,11 +39,11 @@ These are the rules every later decision is checked against.
 | Hum | hold H | hold the right button | Ch 2, 4 |
 | Look | A / D | move the mouse to an edge | Ch 3 (she can't move) |
 | Draw | none (hold E to sign automatically) | drag | Ch 1 signature |
-| Menu | Esc | menu button (not built yet) | all |
+| Menu | Esc | Pause button, top right | all |
 
 - **One "use" button.** When several things are in reach, it picks the nearest.
 - **Accessibility:**
-  - everything can be done with the mouse alone, or the keyboard alone (except pausing with the mouse, not built yet);
+  - everything can be done with the mouse alone, or the keyboard alone;
   - no action is timed;
   - letting go of the hum button, or switching to another tab, always stops humming cleanly.
 

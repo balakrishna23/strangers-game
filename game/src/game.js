@@ -21,8 +21,13 @@ import { CHAPTERS, LAST_CHAPTER } from './chapters/index.js';
 
 const INK = { 1: chapter1Ink, 2: chapter2Ink, 3: chapter3Ink, 4: chapter4Ink };
 
+// Some browsers refuse storage altogether. The game still plays; it just can't save.
+function browserStorage() {
+  try { return window.localStorage; } catch { return null; }
+}
+
 export class Game {
-  constructor({ canvas, ui, hintEl, live, storage = window.localStorage, dev = false }) {
+  constructor({ canvas, ui, hintEl, live, storage = browserStorage(), dev = false }) {
     this.canvas = canvas;
     this.hintEl = hintEl;
     this.storage = storage;
@@ -55,6 +60,13 @@ export class Game {
     });
 
     window.addEventListener('resize', () => this.press.resize());
+    // Leaving the tab pauses a chapter, and quiets every other screen until the player is back.
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') {
+        if (this.flow.state === 'chapter') this.flow.send('pause');
+        else this.sound.suspend();
+      } else if (this.flow.state !== 'paused') this.sound.resume();
+    });
 
     this.showBackdrop();
     this.loop = startLoop({
@@ -96,6 +108,7 @@ export class Game {
   }
 
   enter(to, from, info) {
+    this.menus.showPauseButton(to === 'chapter');
     if (to === 'title') {
       if (from !== 'boot') this.showBackdrop();
       const n = this.next;

@@ -194,6 +194,24 @@ canvas.paper[hidden] { display: none; }
 .choices button.on { background: var(--light); color: var(--dark); }
 .choices button:focus-visible { outline: 3px solid var(--warm); outline-offset: 3px; }
 
+/* Pausing with the mouse. Quiet until the pointer is near it. */
+.pause-button {
+  position: fixed;
+  top: 0.5vh;
+  right: 5.5vw;                 /* clear of the print mark in the corner */
+  font: inherit;
+  font-size: clamp(14px, 1.9vh, 18px);
+  padding: 0.3em 0.8em;
+  background: var(--dark);
+  color: var(--light);
+  border: 1.5px solid var(--light);
+  opacity: 0.6;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.pause-button:hover { opacity: 1; }
+.pause-button[hidden] { display: none; }
+
 /* Between chapters. */
 .screen.between { background: rgba(16, 21, 27, 0.92); }
 .screen.between .num { font-size: clamp(16px, 2.4vh, 22px); letter-spacing: 0.2em; opacity: 0.8; margin: 0; }

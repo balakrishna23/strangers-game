@@ -4,11 +4,13 @@
 
 const CONTENT_NOTE =
   'This story is about dementia, the end of a life, feeding tubes, and a choice about dying. ' +
-  'It has no graphic detail. You can pause at any time with Esc.';
+  'It has no graphic detail. You can pause at any time with Esc, or the Pause button in the corner.';
 
 const CLOSING =
   'If this story touched something in your own life, it may help to talk to someone you trust, ' +
   'or to a local support service.';
+
+const TELL_THEM = 'If someone shared this with you, tell them what you felt, and anywhere you got lost.';
 
 export class Menus {
   constructor(root, { onSend, getSettings, setSettings }) {
@@ -20,7 +22,17 @@ export class Menus {
     this.screen.className = 'screen';
     this.screen.hidden = true;
     root.appendChild(this.screen);
+
+    // The way to pause with the mouse alone. The keyboard has Esc, so Tab skips this, and it
+    // never takes focus: a focused button would swallow E and Space.
+    this.pauseButton = button('Pause', () => this.onSend('pause'), 'pause-button');
+    this.pauseButton.tabIndex = -1;
+    this.pauseButton.hidden = true;
+    this.pauseButton.addEventListener('mousedown', (e) => e.preventDefault());
+    root.appendChild(this.pauseButton);
   }
+
+  showPauseButton(on) { this.pauseButton.hidden = !on; }
 
   hide() {
     this.screen.hidden = true;
@@ -83,6 +95,7 @@ export class Menus {
       el('p', 'She chose while she was still herself.'),
       el('p', 'Thank you for playing.', 'sub'),
       el('p', CLOSING, 'small'),
+      el('p', TELL_THEM, 'small'),
       button('Play again', () => this.onSend('replay')),
       button('Title', () => this.onSend('toTitle'), 'quiet'),
     ]);

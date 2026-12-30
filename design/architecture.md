@@ -102,7 +102,7 @@ Story words live in the ink files, shapes in the world data, and shared numbers 
 | Chapter n (1 to 3) | its last scene ends | Chapter card for n+1 | Save its facts and the next chapter number; free the old canvases when the next starts |
 | Chapter 4 | its ending ends | The end | Save `ch4.promise`; the next chapter goes back to 1 |
 | The end | "Play again" / "Title" | Content note / Title | The closing line about talking to someone |
-| Any chapter | Esc | Paused (inside the chapter) | Stop humming, stop held actions, quiet the sound, hide the paper and the choice. **Not built yet:** pausing when the tab is hidden |
+| Any chapter | Esc | Paused (inside the chapter) | Stop humming, stop held actions, quiet the sound, hide the paper and the choice. Hiding the tab does the same |
 | Paused | resume | the same chapter, where it was | A key must be pressed fresh; nothing old is replayed |
 
 - **The chapter card** names the chapter and when it happens ("Years before", "Years later", "The next day", "That night"). The last picture of the chapter before fades to dark behind it, and its sound (the breathing at the end of chapter 2) carries on under the card.
@@ -153,7 +153,7 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 | hum (hold) | H | right button |
 | look | A / D | mouse near an edge |
 | draw | hold E (signs automatically) | drag |
-| menu | Esc | menu button (**not built yet**) |
+| menu | Esc | Pause button, top right |
 
 - **When several things can be used:** the nearest one is picked. (The plan was a person first, then what is in her hand; no scene has needed it.)
 - **Switching tabs or clicking away** releases everything held, so humming can never get stuck.
@@ -165,7 +165,7 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 - Sound starts only after the player's first click (a browser rule).
 - **Volume:** one slider for everything. (The plan was three groups: room, effects and music.)
 - **Limits:** at most 8 effects at once, 1 hum for her and 1 for her son. Each sound is freed when it ends.
-- Sound pauses with the pause screen. **Not built yet:** pausing it when the tab is hidden.
+- Sound pauses with the pause screen, and whenever the tab is hidden.
 
 ## 10. Saving
 
@@ -216,7 +216,7 @@ Her and her son are jointed bodies, not stick figures. The code is in `src/peopl
 - A text size setting.
 - All dialogue is also copied into hidden page text that screen readers can read.
 - A "Reduce motion" setting turns off the coughing shake.
-- The game can be played with the mouse alone or the keyboard alone (except that the mouse can't pause it yet), and nothing is timed.
+- The game can be played with the mouse alone or the keyboard alone, and nothing is timed.
 
 ## 13. Tests
 

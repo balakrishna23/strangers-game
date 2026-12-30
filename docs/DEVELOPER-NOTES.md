@@ -247,7 +247,7 @@ You can pass a different address as the first argument, for example `python test
 
 The whole-game test follows the on-screen prompts like a player, except at dusk in chapter 2, where it moves her with dev helpers. **It can't tell you whether the game is clear, moving or any good.** It has only been run on Windows.
 
-**Last results (December 2026):** all 51 tests passed, and the whole-game test passed with no errors. After that run, one small animation changed (she now lifts the bag onto her lap in chapter 4), so chapters 3 and 4 were played again by script, with both endings, and passed with no errors. In the speed test, 95% of frames took 11.2 ms or less on an RTX 3050 laptop at 1920 × 1080; the target is 16.7 ms.
+**Last results (December 2026):** all 51 tests passed, and the whole-game test passed with no errors. After that run, one small animation changed (she now lifts the bag onto her lap in chapter 4), so chapters 3 and 4 were played again by script, with both endings, and passed with no errors. In the speed test, 95% of frames took 11.2 ms or less on an RTX 3050 laptop at 1920 × 1080; the target is 16.7 ms. The pause button, pausing when the tab is hidden, and the one-file copy (`npm run share`) came later. The whole-game test's steps were then run in parts against that one-file copy, and all passed with no errors.
 
 ## 9. Traps
 
@@ -268,8 +268,6 @@ The whole-game test follows the on-screen prompts like a player, except at dusk 
 - It has only been run in Chromium. Firefox and Safari are untested. It isn't made for phones.
 
 **Missing**
-- There is no on-screen pause button, so a player using only the mouse can't pause.
-- Hiding the browser tab lets go of held keys but doesn't pause the game, so sound can carry on.
 - "Reduce motion" only turns off the jolt when she coughs. The layers still slide.
 - The facts from chapter 2 are saved but nothing later mentions them.
 
@@ -287,7 +285,7 @@ The whole-game test follows the on-screen prompts like a player, except at dusk 
 2. **Watch three to five people play** without helping them. Warn them about the subject first. Then ask: What did you think was happening to her? What did the rug do? Did the last choice feel like yours?
 3. **Fix what they trip over.** Expect to spend most of this time in `tuning.js` and on pacing.
 4. **Work on the sound.** The song carries a lot of the feeling.
-5. **Close the gaps above,** starting with the pause button and pausing when the tab is hidden.
+5. **Close the gaps above.**
 6. **Get the story reviewed** by a doctor, a lawyer, and people living with dementia or their carers. Ask the owner before contacting anyone.
 7. **Then prepare a release:** choose a licence, choose where to publish (itch.io is one idea), include the font's licence text, and test other browsers.
 

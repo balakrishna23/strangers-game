@@ -1,6 +1,7 @@
 # Installed tools (rebuilt with npm install)
 node_modules/
 game/dist/
+game/share/
 .vite/
 
 # Installed Claude skills: their sources are listed in .claude/SKILL-SOURCES.md
